@@ -566,6 +566,9 @@
           <h2 class="text-xl font-bold text-gray-900">ศูนย์บริหารจัดการระบบสอบ สมาชิก LINE OA และคลังข้อสอบ</h2>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnManualCloudSync" onclick="syncAllToFirebaseManual()" class="px-3.5 py-2.5 rounded-xl font-heading text-xs sm:text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow transition flex items-center gap-1.5">
+            <span>☁ ซิงค์ขึ้น Firebase</span>
+          </button>
           <button onclick="switchAdminTab('payments')" id="adminTabBtnPayments" class="px-4 py-2.5 rounded-xl font-heading text-xs sm:text-sm font-bold bg-maroon text-white shadow transition flex items-center gap-1.5">
             <span>💳 สมัครสมาชิก & ชำระเงิน</span>
             <span id="adminTabPaymentBadge" class="hidden px-1.5 py-0.5 rounded-full bg-gold text-maroon-dark text-xs font-extrabold">0</span>
@@ -1101,6 +1104,177 @@
       }
     }
 
+    // ==================== FIREBASE FIRESTORE SYNC ====================
+    let isCloudSyncing = false;
+
+    async function loadStateFromFirebase() {
+      try {
+        const res = await fetch(`${THAICOPS_API_BASE_URL}/api/sync/state`);
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || !data.ok) return false;
+
+        let changed = false;
+
+        if (data.catalog && typeof data.catalog === 'object') {
+          if (Array.isArray(data.catalog.questions) && data.catalog.questions.length > 0) {
+            questionsBank = data.catalog.questions;
+            localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(questionsBank));
+            changed = true;
+          }
+          if (Array.isArray(data.catalog.examSets)) {
+            examSetsList = data.catalog.examSets;
+            localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(examSetsList));
+            changed = true;
+          }
+        }
+
+        if (data.examinees && typeof data.examinees === 'object') {
+          if (Array.isArray(data.examinees.examinees) && data.examinees.examinees.length > 0) {
+            examineesList = data.examinees.examinees;
+            localStorage.setItem(STORAGE_KEY_EXAMINEES, JSON.stringify(examineesList));
+            changed = true;
+          }
+          if (Array.isArray(data.examinees.paymentOrders)) {
+            paymentOrders = data.examinees.paymentOrders;
+            localStorage.setItem(STORAGE_KEY_PAYMENTS, JSON.stringify(paymentOrders));
+            changed = true;
+          }
+          if (Array.isArray(data.examinees.recoveryRequests)) {
+            recoveryRequests = data.examinees.recoveryRequests;
+            localStorage.setItem(STORAGE_KEY_RECOVERY, JSON.stringify(recoveryRequests));
+            changed = true;
+          }
+          if (data.examinees.adminConfig && data.examinees.adminConfig.lineOaId) {
+            adminConfig = { ...DEFAULT_ADMIN_CONFIG, ...data.examinees.adminConfig };
+            localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(adminConfig));
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          applyAdminConfigToUI();
+          updateCountsUI();
+          updateAdminAlertBadges();
+          renderDashboard();
+          renderDashboardSets();
+          renderWrongSummaryUI();
+          if (currentSession?.role === 'admin') {
+            renderPaymentOrdersList();
+            renderRecoveryQueue();
+            renderExamineeTable();
+            renderAdminSetsList();
+            renderQuestionBank();
+          }
+        }
+        return true;
+      } catch (err) {
+        console.warn('โหลดข้อมูลจาก Firebase ไม่สำเร็จ:', err);
+        return false;
+      }
+    }
+
+    async function syncCatalogToFirebase(showNotice = false) {
+      const token = getAdminToken();
+      if (!token) return false;
+      try {
+        const res = await fetch(`${THAICOPS_API_BASE_URL}/api/sync/catalog`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            questions: questionsBank,
+            examSets: examSetsList
+          })
+        });
+        const result = await res.json();
+        if (!res.ok || !result.ok) throw new Error(result.error || 'ซิงค์คลังข้อสอบไม่สำเร็จ');
+        if (showNotice) showToast('☁ ซิงค์คลังข้อสอบและชุดข้อสอบขึ้น Firebase แล้ว', 'success');
+        return true;
+      } catch (err) {
+        console.warn('syncCatalogToFirebase error:', err);
+        if (showNotice) showToast('ซิงค์คลังข้อสอบไม่สำเร็จ: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    async function syncExamineesToFirebase(showNotice = false) {
+      const token = getAdminToken();
+      if (!token) return false;
+      try {
+        const res = await fetch(`${THAICOPS_API_BASE_URL}/api/sync/examinees`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            examinees: examineesList,
+            paymentOrders,
+            recoveryRequests,
+            adminConfig
+          })
+        });
+        const result = await res.json();
+        if (!res.ok || !result.ok) throw new Error(result.error || 'ซิงค์ข้อมูลผู้เข้าสอบไม่สำเร็จ');
+        if (showNotice) showToast('☁ ซิงค์ข้อมูลสมาชิกและการชำระเงินขึ้น Firebase แล้ว', 'success');
+        return true;
+      } catch (err) {
+        console.warn('syncExamineesToFirebase error:', err);
+        if (showNotice) showToast('ซิงค์ข้อมูลสมาชิกไม่สำเร็จ: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    async function syncPaymentOrderToFirebase(orderObj) {
+      try {
+        await fetch(`${THAICOPS_API_BASE_URL}/api/sync/payment-orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderObj)
+        });
+      } catch (err) {
+        console.warn('syncPaymentOrderToFirebase error:', err);
+      }
+    }
+
+    async function syncAllToFirebaseManual() {
+      if (isCloudSyncing) return;
+      const token = getAdminToken();
+      if (!token) {
+        showAlertModal('ต้องเข้าสู่ระบบ Admin', 'กรุณาล็อกอินผู้ดูแลระบบ (Admin) ใหม่ก่อนซิงค์ข้อมูลขึ้น Firebase');
+        return;
+      }
+      isCloudSyncing = true;
+      const btn = document.getElementById('btnManualCloudSync');
+      const oldHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ กำลังซิงค์...</span>';
+      }
+      try {
+        const okCat = await syncCatalogToFirebase(false);
+        const okEx = await syncExamineesToFirebase(false);
+        if (okCat && okEx) {
+          showToast('☁ ซิงค์ข้อมูลทั้งหมดขึ้น Firebase Firestore เรียบร้อยแล้ว!', 'success');
+          if (btn) btn.innerHTML = '<span>✓ ซิงค์ Firebase แล้ว</span>';
+        } else {
+          showToast('ซิงค์ได้บางส่วน หรือเกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง', 'warning');
+          if (btn) btn.innerHTML = oldHtml;
+        }
+      } finally {
+        isCloudSyncing = false;
+        if (btn) {
+          btn.disabled = false;
+          setTimeout(() => {
+            btn.innerHTML = '<span>☁ ซิงค์ขึ้น Firebase</span>';
+          }, 3000);
+        }
+      }
+    }
+
     const STORAGE_KEY_QUESTIONS = 'police_nco_suppression_50sample_v2026';
     const STORAGE_KEY_SETS = 'police_nco_exam_sets_v1';
     const STORAGE_KEY_HISTORY = 'police_nco_suppression_history_v2026';
@@ -1245,7 +1419,7 @@
     let reviewFilter = 'all';
     let bankShowAll = false;
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       loadAdminConfigFromStorage();
       loadQuestionsFromStorage();
       loadExamSetsFromStorage();
@@ -1258,6 +1432,7 @@
       renderResumeBanner();
       renderWrongSummaryUI();
       setupKeyboardShortcuts();
+      await loadStateFromFirebase();
       applyAuthenticatedState();
     });
 
@@ -1272,6 +1447,7 @@
     function saveAdminConfigToStorage() {
       try { localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(adminConfig)); } catch (e) {}
       applyAdminConfigToUI();
+      if (getAdminToken()) syncExamineesToFirebase(false);
     }
 
     function applyAdminConfigToUI() {
@@ -1331,6 +1507,7 @@
     function saveQuestionsToStorage() {
       try { localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(questionsBank)); } catch (e) {}
       updateCountsUI(); renderWrongSummaryUI();
+      if (getAdminToken()) syncCatalogToFirebase(false);
     }
 
     function loadExamSetsFromStorage() {
@@ -1340,6 +1517,7 @@
     function saveExamSetsToStorage() {
       try { localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(examSetsList)); } catch (e) {}
       renderAdminSetsList(); renderDashboardSets();
+      if (getAdminToken()) syncCatalogToFirebase(false);
     }
 
     function computeFullMockPlan() {
@@ -1389,6 +1567,7 @@
 
     function saveExamineesToStorage() {
       try { localStorage.setItem(STORAGE_KEY_EXAMINEES, JSON.stringify(examineesList)); } catch (e) {}
+      if (getAdminToken()) syncExamineesToFirebase(false);
     }
 
     function loadRecoveryFromStorage() {
@@ -1399,6 +1578,7 @@
     function saveRecoveryToStorage() {
       try { localStorage.setItem(STORAGE_KEY_RECOVERY, JSON.stringify(recoveryRequests)); } catch (e) {}
       updateAdminAlertBadges();
+      if (getAdminToken()) syncExamineesToFirebase(false);
     }
 
     function loadPaymentsFromStorage() {
@@ -1409,6 +1589,7 @@
     function savePaymentsToStorage() {
       try { localStorage.setItem(STORAGE_KEY_PAYMENTS, JSON.stringify(paymentOrders)); } catch (e) {}
       updateAdminAlertBadges();
+      if (getAdminToken()) syncExamineesToFirebase(false);
     }
 
     function updateAdminAlertBadges() {
@@ -1519,6 +1700,7 @@
 
       paymentOrders.unshift(orderObj);
       savePaymentsToStorage();
+      await syncPaymentOrderToFirebase(orderObj);
 
       let lineAdminNotified = false;
       try {

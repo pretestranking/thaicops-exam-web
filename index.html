@@ -493,6 +493,7 @@
 
           <div class="p-5 sm:p-7 space-y-6">
             <div id="qText" class="text-lg sm:text-xl font-medium text-gray-900 leading-relaxed whitespace-pre-line"></div>
+            <div id="qImageBox"></div>
             <div id="qOptions" class="space-y-3"></div>
             <div id="instantFeedbackBox" class="hidden rounded-xl p-4 border-2">
               <div id="instantFeedbackTitle" class="font-heading font-bold text-base mb-1.5"></div>
@@ -2836,6 +2837,13 @@
       document.getElementById('qNumberBadge').textContent = `ข้อที่ ${idx + 1} / ${currentExam.questions.length}`;
       document.getElementById('qSubjectBadge').textContent = q.subject;
       document.getElementById('qText').textContent = q.question;
+      const imgBox = document.getElementById('qImageBox');
+        if (imgBox) {
+  imgBox.innerHTML = q.image
+    ? `<img src="${q.image}" alt="ภาพประกอบโจทย์" loading="lazy" class="my-3 max-h-72 mx-auto rounded-xl object-contain border border-khaki bg-white" />`
+    : '';
+}
+
 
       const isFlagged = currentExam.flagged.has(idx);
       const flagBtn = document.getElementById('flagBtn');
@@ -3223,11 +3231,14 @@
       const validSubjects = SUBJECT_CONFIG.map(s => s.name);
       const rawSubj = (rawItem.subject || '').toString().trim();
       const subj = validSubjects.includes(rawSubj) ? rawSubj : validSubjects[0];
+      const image = (rawItem.image || rawItem.imageUrl || rawItem.img || '').toString().trim();
+
 
       return {
         id: rawItem.id || rawItem.question_id || `json_${Date.now()}_${index}`,
         isTrial: Boolean(rawItem.isTrial),
         subject: subj,
+        ...(image ? { image } : {}),
         question: qText,
         options: opts.slice(0, 4),
         answer: Math.max(0, Math.min(3, ansIdx)),

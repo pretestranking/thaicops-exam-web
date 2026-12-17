@@ -1111,45 +1111,46 @@
       try {
         const res = await fetch(`${THAICOPS_API_BASE_URL}/api/sync/state`);
         if (!res.ok) return false;
-        const data = await res.json();
-        if (!data || !data.ok) return false;
+        const json = await res.json();
+        if (!json || !json.ok) return false;
+
+        // รองรับทั้งรูปแบบ { ok, data: { ... } } และแบบเดิม { ok, catalog, examinees }
+        const payload = json.data || {};
+        const catalogObj = json.catalog || payload;
+        const examineesObj = json.examinees || payload;
 
         let changed = false;
 
-        if (data.catalog && typeof data.catalog === 'object') {
-          if (Array.isArray(data.catalog.questions) && data.catalog.questions.length > 0) {
-            questionsBank = data.catalog.questions;
-            localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(questionsBank));
-            changed = true;
-          }
-          if (Array.isArray(data.catalog.examSets)) {
-            examSetsList = data.catalog.examSets;
-            localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(examSetsList));
-            changed = true;
-          }
+        if (Array.isArray(catalogObj.questions) && catalogObj.questions.length > 0) {
+          questionsBank = catalogObj.questions;
+          localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(questionsBank));
+          changed = true;
+        }
+        if (Array.isArray(catalogObj.examSets)) {
+          examSetsList = catalogObj.examSets;
+          localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(examSetsList));
+          changed = true;
         }
 
-        if (data.examinees && typeof data.examinees === 'object') {
-          if (Array.isArray(data.examinees.examinees) && data.examinees.examinees.length > 0) {
-            examineesList = data.examinees.examinees;
-            localStorage.setItem(STORAGE_KEY_EXAMINEES, JSON.stringify(examineesList));
-            changed = true;
-          }
-          if (Array.isArray(data.examinees.paymentOrders)) {
-            paymentOrders = data.examinees.paymentOrders;
-            localStorage.setItem(STORAGE_KEY_PAYMENTS, JSON.stringify(paymentOrders));
-            changed = true;
-          }
-          if (Array.isArray(data.examinees.recoveryRequests)) {
-            recoveryRequests = data.examinees.recoveryRequests;
-            localStorage.setItem(STORAGE_KEY_RECOVERY, JSON.stringify(recoveryRequests));
-            changed = true;
-          }
-          if (data.examinees.adminConfig && data.examinees.adminConfig.lineOaId) {
-            adminConfig = { ...DEFAULT_ADMIN_CONFIG, ...data.examinees.adminConfig };
-            localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(adminConfig));
-            changed = true;
-          }
+        if (Array.isArray(examineesObj.examinees) && examineesObj.examinees.length > 0) {
+          examineesList = examineesObj.examinees;
+          localStorage.setItem(STORAGE_KEY_EXAMINEES, JSON.stringify(examineesList));
+          changed = true;
+        }
+        if (Array.isArray(examineesObj.paymentOrders)) {
+          paymentOrders = examineesObj.paymentOrders;
+          localStorage.setItem(STORAGE_KEY_PAYMENTS, JSON.stringify(paymentOrders));
+          changed = true;
+        }
+        if (Array.isArray(examineesObj.recoveryRequests)) {
+          recoveryRequests = examineesObj.recoveryRequests;
+          localStorage.setItem(STORAGE_KEY_RECOVERY, JSON.stringify(recoveryRequests));
+          changed = true;
+        }
+        if (examineesObj.adminConfig && examineesObj.adminConfig.lineOaId) {
+          adminConfig = { ...DEFAULT_ADMIN_CONFIG, ...examineesObj.adminConfig };
+          localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(adminConfig));
+          changed = true;
         }
 
         if (changed) {

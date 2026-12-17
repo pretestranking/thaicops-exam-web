@@ -1026,6 +1026,12 @@
           <label class="block text-sm font-bold text-gray-800 mb-1">คำอธิบายเฉลย</label>
           <textarea id="formExplanation" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-khaki"></textarea>
         </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-800 mb-1">รูปภาพประกอบ (ถ้ามี เช่น images/sup_q288.png)</label>
+          <input type="text" id="formImage" placeholder="images/sup_q288.png" class="w-full px-3.5 py-2 rounded-xl border border-khaki bg-khaki-bg/30 text-sm" />
+        </div>
+
+
         <div class="flex justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeQuestionFormModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 font-heading text-sm font-semibold">ยกเลิก</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-maroon text-white font-heading text-sm font-semibold shadow">บันทึกข้อสอบ</button>
@@ -3087,6 +3093,8 @@
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-maroon text-white font-heading font-bold text-xs">ข้อ ${idx + 1} • ${q.subject}</span><span class="px-2.5 py-0.5 rounded-lg ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'} text-xs font-heading font-bold">${isCorrect ? '✓ ตอบถูก' : '✗ ผิด/ไม่ได้ตอบ'}</span></div>
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
+          ${q.image ? `<div class="my-2"><img src="${q.image}" alt="ภาพประกอบ" loading="lazy" class="max-h-56 rounded-xl border border-khaki bg-white object-contain" /></div>` : ''}
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oIdx) => `<div class="p-2.5 rounded-xl border text-sm ${oIdx === q.answer ? 'bg-emerald-100/80 border-emerald-500 text-emerald-950 font-bold' : (oIdx === userAns ? 'bg-red-100/80 border-red-400 text-red-950' : 'bg-white border-gray-200')}">${oIdx + 1}. ${opt}</div>`).join('')}</div>
           <div class="bg-khaki-bg/90 rounded-xl p-3.5 border border-khaki text-sm text-gray-800"><strong class="text-maroon font-heading">คำอธิบายเฉลย:</strong> ${q.explanation || ''}</div>
         `;
@@ -3137,6 +3145,8 @@
             <div class="flex items-center gap-2"><button onclick="openEditQuestionModal('${q.id}')" class="px-3 py-1 rounded-lg bg-khaki-bg hover:bg-khaki-card text-maroon-dark text-xs font-heading font-semibold">แก้ไข</button><button onclick="deleteQuestion('${q.id}')" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-heading font-semibold">ลบ</button></div>
           </div>
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
+          ${q.image ? `<div class="my-2"><img src="${q.image}" alt="ภาพประกอบ" loading="lazy" class="max-h-56 rounded-xl border border-khaki bg-white object-contain" /></div>` : ''}
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm">${q.options.map((opt, idx) => `<div class="px-3 py-1.5 rounded-lg border ${idx === q.answer ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-gray-50 border-gray-200'}">${idx + 1}. ${opt} ${idx === q.answer ? '✓' : ''}</div>`).join('')}</div>
           ${q.explanation ? `<div class="text-xs sm:text-sm text-gray-600 bg-khaki-bg/60 p-2.5 rounded-xl border border-khaki/60"><strong>เฉลย:</strong> ${q.explanation}</div>` : ''}
         </div>
@@ -3158,24 +3168,31 @@
       document.getElementById('formOpt0').value = q.options[0] || ''; document.getElementById('formOpt1').value = q.options[1] || '';
       document.getElementById('formOpt2').value = q.options[2] || ''; document.getElementById('formOpt3').value = q.options[3] || '';
       document.getElementById('formAnswer').value = String(q.answer); document.getElementById('formExplanation').value = q.explanation || '';
+      document.getElementById('formImage').value = q.image || '';
       const modal = document.getElementById('questionFormModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
     function closeQuestionFormModal() { const modal = document.getElementById('questionFormModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
 
-    function saveQuestionForm(e) {
+        function saveQuestionForm(e) {
       e.preventDefault();
-      const id = document.getElementById('editQId').value;
+      const id = document.getElementById('editQId').value; // <--- เพิ่มบรรทัดนี้กลับเข้าไปครับ
+      const imgVal = document.getElementById('formImage').value.trim();
       const newObj = {
         id: id || 'custom_' + Date.now(), isTrial: false,
-        subject: document.getElementById('formSubject').value, question: document.getElementById('formQuestion').value.trim(),
+        subject: document.getElementById('formSubject').value,
+        ...(imgVal ? { image: imgVal } : { image: '' }),
+        question: document.getElementById('formQuestion').value.trim(),
         options: [document.getElementById('formOpt0').value.trim(), document.getElementById('formOpt1').value.trim(), document.getElementById('formOpt2').value.trim(), document.getElementById('formOpt3').value.trim()],
-        answer: parseInt(document.getElementById('formAnswer').value, 10), explanation: document.getElementById('formExplanation').value.trim()
+        answer: parseInt(document.getElementById('formAnswer').value, 10),
+        explanation: document.getElementById('formExplanation').value.trim()
       };
+
       if (id) { const idx = questionsBank.findIndex(item => item.id === id); if (idx !== -1) questionsBank[idx] = { ...questionsBank[idx], ...newObj }; }
       else questionsBank.unshift(newObj);
       saveQuestionsToStorage(); closeQuestionFormModal(); renderQuestionBank(); showToast('บันทึกคลังข้อสอบเรียบร้อยแล้ว', 'success');
     }
+
 
     function deleteQuestion(id) {
       showConfirmModal('ยืนยันการลบข้อสอบ', 'ต้องการลบข้อสอบข้อนี้ใช่หรือไม่?', () => {

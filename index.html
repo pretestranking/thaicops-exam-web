@@ -1688,7 +1688,7 @@
       reader.readAsDataURL(file);
     }
 
-    async function submitMembershipPayment(e) {
+        async function submitMembershipPayment(e) {
       e.preventDefault();
       const planCode = document.querySelector('input[name="memberPlan"]:checked')?.value || 'PACK_30D';
       const plan = MEMBERSHIP_PLANS[planCode] || MEMBERSHIP_PLANS.PACK_30D;
@@ -1725,7 +1725,7 @@
         days: plan.days,
         transferTime,
         slipUrl: uploadedSlipUrl,
-        slipDataUrl: pendingSlipDataUrl,
+        slipDataUrl: uploadedSlipUrl ? '' : pendingSlipDataUrl,
         status: 'pending_review',
         assignedExamCode: '',
         createdAt: new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })
@@ -1768,6 +1768,7 @@
         'success'
       );
     }
+
 
     function renderPaymentOrdersList() {
       const container = document.getElementById('paymentOrdersContainer');

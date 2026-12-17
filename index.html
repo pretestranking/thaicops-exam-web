@@ -1829,7 +1829,7 @@
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
-    async function approvePaymentOrder(orderId) {
+        async function approvePaymentOrder(orderId) {
       const order = paymentOrders.find(o => o.id === orderId);
       if (!order) return;
       const newCode = createUniqueExamCode();
@@ -1839,7 +1839,6 @@
 
       order.status = 'approved';
       order.assignedExamCode = newCode;
-      savePaymentsToStorage();
 
       examineesList.unshift({
         id: 'ex_' + Date.now(),
@@ -1853,7 +1852,20 @@
         lineDisplayName: order.lineId,
         createdAt: new Date().toLocaleDateString('th-TH', { dateStyle: 'medium' })
       });
-      saveExamineesToStorage();
+
+      // บันทึกในเครื่องก่อน (ยังไม่ยิง API ซ้ำซ้อน)
+      try {
+        localStorage.setItem(STORAGE_KEY_PAYMENTS, JSON.stringify(paymentOrders));
+        localStorage.setItem(STORAGE_KEY_EXAMINEES, JSON.stringify(examineesList));
+      } catch (e) {}
+
+      // ซิงค์ขึ้น Firebase รอบเดียวและรอจนกว่าจะบันทึกเสร็จจริง
+      let syncedToCloud = false;
+      if (getAdminToken()) {
+        syncedToCloud = await syncExamineesToFirebase(false);
+      }
+
+      updateAdminAlertBadges();
       renderPaymentOrdersList();
       renderExamineeTable();
       copyReplyLineMessage(order.id);
@@ -1872,13 +1884,22 @@
         console.warn('ส่งรหัสสอบเข้า LINE ไม่สำเร็จ:', err);
       }
 
+      if (!syncedToCloud) {
+        showToast(
+          `อนุมัติ ${order.orderNo} ออกรหัส ${newCode} แล้ว แต่ซิงค์ Firebase ไม่สำเร็จ กรุณากดปุ่ม "ซิงค์ขึ้น Firebase" อีกครั้ง`,
+          'warning'
+        );
+        return;
+      }
+
       showToast(
         sentViaLine
-          ? `อนุมัติ ${order.orderNo} ออกรหัส ${newCode} และส่งเข้า LINE ผู้สมัครแล้ว!`
-          : `อนุมัติ ${order.orderNo} และออกรหัส ${newCode} เรียบร้อยแล้ว (คัดลอกข้อความลงคลิปบอร์ดแล้ว)`,
+          ? `อนุมัติ ${order.orderNo} ซิงค์ขึ้น Firebase และส่งรหัส ${newCode} เข้า LINE ผู้สมัครแล้ว! (พร้อมเข้าสอบทันที)`
+          : `อนุมัติ ${order.orderNo} ซิงค์ขึ้น Firebase และออกรหัส ${newCode} แล้ว! (พร้อมเข้าสอบทันที)`,
         'success'
       );
     }
+
 
     function rejectPaymentOrder(orderId) {
       const order = paymentOrders.find(o => o.id === orderId);

@@ -395,8 +395,11 @@
                     <option value="20">20 ข้อ</option>
                     <option value="30">30 ข้อ</option>
                     <option value="50">50 ข้อ</option>
+                    <option value="100">100 ข้อ</option>
+                    <option value="150">150 ข้อ</option>
                     <option value="all">ทั้งหมดของวิชาที่เลือก</option>
                   </select>
+
                 </div>
                 <div>
                   <label for="practiceTime" class="block text-sm font-bold text-gray-800 mb-1">3. การจับเวลา:</label>
@@ -2698,7 +2701,7 @@
       launchExam({ mode: 'full', title: `สอบเสมือนจริง (${selected.length} ข้อ / ${plan.durationMinutes} นาที)`, questions: selected, durationMinutes: plan.durationMinutes, instantFeedback: false });
     }
 
-    function startCustomPractice() {
+        function startCustomPractice() {
       const checkedBoxes = Array.from(document.querySelectorAll('input[name="practiceSubj"]:checked'));
       if (!checkedBoxes.length) { showAlertModal('ยังไม่ได้เลือกหมวดวิชา', 'กรุณาเลือกอย่างน้อย 1 หมวดวิชา'); return; }
       const selectedSubjects = checkedBoxes.map(b => b.value);
@@ -2706,11 +2709,32 @@
       const timeMinutes = parseInt(document.getElementById('practiceTime').value, 10);
       const instantFeedback = document.getElementById('practiceInstantFeedback').checked;
       const shouldShuffle = document.getElementById('practiceShuffle').checked;
+
       let pool = questionsBank.filter(q => selectedSubjects.includes(q.subject));
+      if (!pool.length) {
+        showAlertModal('ไม่พบข้อสอบ', 'หมวดวิชาที่เลือกยังไม่มีข้อสอบในคลัง');
+        return;
+      }
       if (shouldShuffle) pool = shuffleArray(pool);
-      if (countVal !== 'all') pool = pool.slice(0, parseInt(countVal, 10));
-      launchExam({ mode: 'practice', title: `ฝึกซ้อม (${pool.length} ข้อ)`, questions: pool, durationMinutes: timeMinutes, instantFeedback });
+
+      let titleText = '';
+      if (countVal === 'all') {
+        titleText = `ฝึกซ้อมทั้งหมด (${pool.length} ข้อ)`;
+      } else {
+        const requestedCount = parseInt(countVal, 10);
+        const availableCount = pool.length;
+        pool = pool.slice(0, requestedCount);
+        if (availableCount < requestedCount) {
+          titleText = `ฝึกซ้อม (${pool.length} ข้อ จากที่มีในคลัง ${availableCount} ข้อ)`;
+          showToast(`วิชาที่เลือกมีข้อสอบ ${availableCount} ข้อ ระบบจัดให้ครบทั้งหมด ${pool.length} ข้อครับ`, 'info');
+        } else {
+          titleText = `ฝึกซ้อม (${pool.length} ข้อ)`;
+        }
+      }
+
+      launchExam({ mode: 'practice', title: titleText, questions: pool, durationMinutes: timeMinutes, instantFeedback });
     }
+
 
     function startWrongReviewExam() {
       const wrongSet = new Set(getWrongQuestionIds());

@@ -1829,7 +1829,7 @@
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
-        async function approvePaymentOrder(orderId) {
+            async function approvePaymentOrder(orderId) {
       const order = paymentOrders.find(o => o.id === orderId);
       if (!order) return;
       const newCode = createUniqueExamCode();
@@ -1894,12 +1894,11 @@
 
       showToast(
         sentViaLine
-          ? `อนุมัติ ${order.orderNo} ซิงค์ขึ้น Firebase และส่งรหัส ${newCode} เข้า LINE ผู้สมัครแล้ว! (พร้อมเข้าสอบทันที)`
-          : `อนุมัติ ${order.orderNo} ซิงค์ขึ้น Firebase และออกรหัส ${newCode} แล้ว! (พร้อมเข้าสอบทันที)`,
+          ? `อนุมัติ ${order.orderNo} ซิงค์ขึ้น Firebase และส่งรหัส ${newCode} เข้า LINE แล้ว! (ย้ำผู้สอบรีเฟรชหน้าเว็บก่อนกรอกรหัส)`
+          : `อนุมัติ ${order.orderNo} ซิงค์ขึ้น Firebase และออกรหัส ${newCode} แล้ว! (ย้ำผู้สอบรีเฟรชหน้าเว็บก่อนกรอกรหัส)`,
         'success'
       );
     }
-
 
     function rejectPaymentOrder(orderId) {
       const order = paymentOrders.find(o => o.id === orderId);
@@ -1914,10 +1913,11 @@
     function copyReplyLineMessage(orderId) {
       const o = paymentOrders.find(item => item.id === orderId);
       if (!o) return;
-      const msg = `✅ อนุมัติสมาชิกสนามสอบนายสิบตำรวจสายปราบปราม\nชื่อผู้เข้าสอบ: ${o.fullName}\nแพ็กเกจ: ${o.planName}\nรหัสการสอบ (Exam Code): ${o.assignedExamCode}\nสามารถนำรหัสนี้กรอกเข้าสู่ระบบสอบเต็มรูปแบบได้ทันทีครับ`;
+      const msg = `✅ อนุมัติสมาชิกสนามสอบนายสิบตำรวจสายปราบปราม\nชื่อผู้เข้าสอบ: ${o.fullName}\nแพ็กเกจ: ${o.planName}\nรหัสการสอบ (Exam Code): ${o.assignedExamCode}\n\n⚠️ คำแนะนำ: กรุณากด "รีเฟรชหน้าเว็บ" 1 ครั้งก่อนกรอกรหัสเข้าสอบ เพื่อให้ระบบโหลดข้อมูลล่าสุดครับ`;
       if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
-      showToast(`คัดลอกข้อความแจ้งรหัส ${o.assignedExamCode} สำหรับส่งใน LINE OA แล้ว`, 'info');
+      showToast(`คัดลอกข้อความแจ้งรหัส ${o.assignedExamCode} (พร้อมคำแนะนำรีเฟรชหน้าเว็บ) แล้ว`, 'info');
     }
+
 
     // Login & Session
     function switchLoginTab(role) {

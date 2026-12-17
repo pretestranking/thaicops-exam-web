@@ -1204,6 +1204,7 @@
       const token = getAdminToken();
       if (!token) return false;
       try {
+        const cleanPaymentOrders = paymentOrders.map(({ slipDataUrl, ...rest }) => rest);
         const res = await fetch(`${THAICOPS_API_BASE_URL}/api/sync/examinees`, {
           method: 'PUT',
           headers: {
@@ -1212,7 +1213,7 @@
           },
           body: JSON.stringify({
             examinees: examineesList,
-            paymentOrders,
+            paymentOrders: cleanPaymentOrders,
             recoveryRequests,
             adminConfig
           })
@@ -1230,10 +1231,11 @@
 
     async function syncPaymentOrderToFirebase(orderObj) {
       try {
+        const { slipDataUrl, ...cleanOrder } = orderObj;
         await fetch(`${THAICOPS_API_BASE_URL}/api/sync/payment-orders`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderObj)
+          body: JSON.stringify(cleanOrder)
         });
       } catch (err) {
         console.warn('syncPaymentOrderToFirebase error:', err);

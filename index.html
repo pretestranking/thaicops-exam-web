@@ -2596,34 +2596,83 @@
       const allChecked = Array.from(boxes).every(b => b.checked);
       boxes.forEach(b => b.checked = !allChecked);
     }
+    function getExamHistoryList() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
 
-    function renderHistory() {
+    function saveExamHistoryList(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 25)));
+      } catch (e) {}
+    }
+
+    function startReviewSpecificAttempt(attemptId) {
+      const history = getExamHistoryList();
+      const attempt = history.find(h => h.attemptId === attemptId);
+      if (!attempt || !Array.isArray(attempt.wrongQuestionIds) || !attempt.wrongQuestionIds.length) {
+        showAlertModal('ไม่มีข้อผิดในรอบนี้', 'รอบการสอบนี้ไม่มีข้อที่ตอบผิด หรือไม่ได้บันทึก ID ข้อสอบไว้');
+        return;
+      }
+      const idSet = new Set(attempt.wrongQuestionIds);
+      const pool = questionsBank.filter(q => idSet.has(q.id));
+      if (!pool.length) {
+        showAlertModal('ไม่พบข้อสอบในคลังปัจจุบัน', 'ข้อสอบที่ผิดของรอบนี้อาจถูกลบหรือเปลี่ยนชุดคลังไปแล้ว');
+        return;
+      }
+      launchExam({
+        mode: 'wrong_review',
+        title: `ทบทวนข้อผิดจาก: ${attempt.title} (${pool.length} ข้อ)`,
+        questions: shuffleArray(pool),
+        durationMinutes: 0,
+        instantFeedback: true
+      });
+    }
+
+        function renderHistory() {
       const section = document.getElementById('historySection');
       const list = document.getElementById('historyList');
-      let history = [];
-      try { history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]'); } catch (e) {}
-      if (!history.length) { section.classList.add('hidden'); return; }
+      const history = getExamHistoryList();
+      if (!history.length) {
+        section.classList.add('hidden');
+        return;
+      }
       section.classList.remove('hidden');
-      list.innerHTML = history.slice(0, 6).map(item => {
+      list.innerHTML = history.slice(0, 9).map(item => {
         const passed = item.percent >= 60;
+        const wrongCount = Array.isArray(item.wrongQuestionIds) ? item.wrongQuestionIds.length : 0;
         const weakText = Array.isArray(item.weakSubjects) && item.weakSubjects.length
           ? `<div class="text-[11px] text-red-700 mt-1">ควรเน้น: ${item.weakSubjects.join(', ')}</div>`
           : '';
+        const reviewBtn = wrongCount > 0 && item.attemptId
+          ? `<button type="button" onclick="startReviewSpecificAttempt('${item.attemptId}')" class="mt-2.5 w-full py-1.5 px-3 rounded-lg bg-white hover:bg-maroon hover:text-white text-maroon border border-maroon/30 font-heading text-xs font-bold transition">
+               🎯 ทบทวนข้อผิดรอบนี้ (${wrongCount} ข้อ)
+             </button>`
+          : '';
+
         return `
-          <div class="p-3.5 rounded-xl bg-khaki-bg/60 border border-khaki flex items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-heading font-bold text-maroon">${item.title}</div>
-              <div class="text-xs text-gray-500 mt-0.5">${item.date}</div>
-              ${weakText}
+          <div class="p-3.5 rounded-xl bg-khaki-bg/60 border border-khaki flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs font-heading font-bold text-maroon">${item.title}</div>
+                <div class="text-xs text-gray-500 mt-0.5">${item.date}${item.timeUsed ? ` • ใช้เวลา ${item.timeUsed}` : ''}</div>
+                ${weakText}
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-heading font-extrabold ${passed ? 'text-emerald-700' : 'text-red-700'}">${item.score}/${item.total} (${item.percent}%)</div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${passed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${passed ? 'ผ่านเกณฑ์' : 'ไม่ผ่านเกณฑ์'}</span>
+              </div>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-base font-heading font-extrabold ${passed ? 'text-emerald-700' : 'text-red-700'}">${item.score}/${item.total} (${item.percent}%)</div>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${passed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${passed ? 'ผ่านเกณฑ์' : 'ไม่ผ่านเกณฑ์'}</span>
-            </div>
+            ${reviewBtn}
           </div>
         `;
       }).join('');
     }
+
 
     function clearExamHistory() { localStorage.removeItem(STORAGE_KEY_HISTORY); renderHistory(); }
 
@@ -2843,13 +2892,14 @@
       showConfirmModal('ยืนยันการส่งข้อสอบ', `ทำไปแล้ว ${answered} จาก ${total} ข้อ ยืนยันการส่งเพื่อตรวจคะแนนหรือไม่?`, finishAndGradeExam);
     }
 
-    function finishAndGradeExam() {
+        function finishAndGradeExam() {
       stopTimer(); clearExamProgressFromStorage();
       const total = currentExam.questions.length;
       let correctCount = 0;
       const subjStats = {};
       SUBJECT_CONFIG.forEach(s => { subjStats[s.name] = { name: s.name, short: s.short, correct: 0, total: 0 }; });
       const wrongIdsSet = new Set(getWrongQuestionIds());
+      const attemptWrongIds = [];
       const wrongDetails = [];
 
       currentExam.questions.forEach((q, idx) => {
@@ -2862,6 +2912,7 @@
           if (!isGuestTrialSession && currentExam.mode === 'wrong_review') wrongIdsSet.delete(q.id);
         } else {
           if (!isGuestTrialSession && q.id) wrongIdsSet.add(q.id);
+          if (q.id) attemptWrongIds.push(q.id);
           wrongDetails.push({
             number: idx + 1,
             subject: q.subject,
@@ -2899,18 +2950,21 @@
       };
 
       if (!isGuestTrialSession) {
-        try {
-          const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
-          list.unshift({
-            title: currentExam.title,
-            score: correctCount,
-            total,
-            percent,
-            weakSubjects,
-            date: new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })
-          });
-          localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 20)));
-        } catch (e) {}
+        const list = getExamHistoryList();
+        list.unshift({
+          attemptId: 'att_' + Date.now(),
+          examCode: currentSession?.examCode || '',
+          mode: currentExam.mode,
+          title: currentExam.title,
+          score: correctCount,
+          total,
+          percent,
+          timeUsed: timeUsedStr,
+          weakSubjects,
+          wrongQuestionIds: [...new Set(attemptWrongIds)],
+          date: new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })
+        });
+        saveExamHistoryList(list);
       }
 
       document.getElementById('resultScore').textContent = correctCount;
@@ -2945,6 +2999,7 @@
       document.getElementById('rfFlagCount').textContent = currentExam.flagged.size;
       reviewFilter = 'all'; renderReviewList(); switchView('result');
     }
+
 
     function exportExamReportJSON() {
       if (!lastResultSnapshot) return;

@@ -188,9 +188,10 @@
             </div>
 
             <!-- 1. ทดลองทำข้อสอบฟรี -->
-            <button type="button" onclick="startGuestTrialExam()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-gold via-gold to-gold-dark hover:brightness-105 text-maroon-dark font-heading font-extrabold text-base sm:text-lg shadow-lg border-2 border-maroon/20 transition flex items-center justify-center gap-2">
-              <span>✦ 1. ทดลองทำข้อสอบฟรี (10 ข้อ)</span>
+            <button type="button" id="guestTrialBtn" onclick="startGuestTrialExam()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-gold via-gold to-gold-dark hover:brightness-105 text-maroon-dark font-heading font-extrabold text-base sm:text-lg shadow-lg border-2 border-maroon/20 transition flex items-center justify-center gap-2">
+               <span>✦ 1. ทดลองทำข้อสอบฟรี 30 ข้อ (เหลือสิทธิ์ 2/2 ครั้ง)</span>
             </button>
+
 
             <!-- 2. สมัครสมาชิก -->
             <button type="button" onclick="openMembershipModal()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-heading font-bold text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-2">
@@ -1328,6 +1329,9 @@
     const STORAGE_KEY_RECOVERY = 'police_nco_recovery_v1';
     const STORAGE_KEY_PAYMENTS = 'police_nco_payment_orders_v1';
     const STORAGE_KEY_ADMIN_CFG = 'police_nco_admin_cfg_v1';
+    const STORAGE_KEY_TRIAL_STATE = 'police_nco_guest_trial_state_v1';
+    const MAX_GUEST_TRIAL_ATTEMPTS = 2;
+
 
     const MEMBERSHIP_PLANS = {
       PACK_30D: { code: 'PACK_30D', name: 'แพ็กเกจเร่งรัด 30 วัน', price: 199, days: 30 },
@@ -1474,6 +1478,7 @@
       renderHistory();
       renderResumeBanner();
       renderWrongSummaryUI();
+      updateGuestTrialButtonUI();
       setupKeyboardShortcuts();
       await loadStateFromFirebase();
       applyAuthenticatedState();
@@ -1999,17 +2004,110 @@
       }
     }
 
+        function getGuestTrialState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_TRIAL_STATE) || 'null');
+        if (raw && typeof raw.count === 'number') {
+          return {
+            count: raw.count,
+            usedIds: Array.isArray(raw.usedIds) ? raw.usedIds : []
+          };
+        }
+      } catch (e) {}
+      return { count: 0, usedIds: [] };
+    }
+
+    function saveGuestTrialState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY_TRIAL_STATE, JSON.stringify({
+          count: state.count,
+          usedIds: [...new Set(state.usedIds)]
+        }));
+      } catch (e) {}
+      updateGuestTrialButtonUI();
+    }
+
+    function updateGuestTrialButtonUI() {
+      const btn = document.getElementById('guestTrialBtn');
+      if (!btn) return;
+      const state = getGuestTrialState();
+      const remaining = Math.max(0, MAX_GUEST_TRIAL_ATTEMPTS - state.count);
+      if (remaining > 0) {
+        btn.innerHTML = `<span>✦ 1. ทดลองทำข้อสอบฟรี 30 ข้อ (เหลือสิทธิ์ ${remaining}/${MAX_GUEST_TRIAL_ATTEMPTS} ครั้ง)</span>`;
+      } else {
+        btn.innerHTML = `<span>🔒 ใช้สิทธิ์ทดลองฟรีครบ 2 ครั้งแล้ว • กดเพื่อสมัครสมาชิก</span>`;
+      }
+    }
+
     function startGuestTrialExam() {
-      const trialPool = questionsBank.filter(q => q.isTrial === true);
-      const pool = trialPool.length > 0 ? trialPool : questionsBank.slice(0, 10);
+      const state = getGuestTrialState();
+      if (state.count >= MAX_GUEST_TRIAL_ATTEMPTS) {
+        showConfirmModal(
+          'ใช้สิทธิ์ทดลองฟรีครบ 2 ครั้งแล้ว',
+          'คุณได้ใช้สิทธิ์ทดลองทำข้อสอบฟรีครบ 2 ครั้งเรียบร้อยแล้ว กรุณาสมัครสมาชิกเพื่อปลดล็อกคลังข้อสอบเต็มระบบและเข้าสอบได้ไม่จำกัดครั้ง',
+          () => openMembershipModal()
+        );
+        return;
+      }
+
+      const targetCount = Math.min(30, questionsBank.length);
+      if (!targetCount) {
+        showAlertModal('ยังไม่มีข้อสอบในคลัง', 'กรุณารอผู้ดูแลระบบเพิ่มข้อสอบในคลังก่อนครับ');
+        return;
+      }
+
+      const usedSet = new Set(state.usedIds);
+      const selected = [];
+      const selectedIds = new Set();
+
+      // 1) สุ่มเฉลี่ยจากทั้ง 5 หมวดวิชา หมวดละ 6 ข้อ โดยเลือกข้อที่ยังไม่เคยออกก่อน
+      const perSubject = Math.floor(targetCount / SUBJECT_CONFIG.length);
+      SUBJECT_CONFIG.forEach(subj => {
+        const subjPool = questionsBank.filter(q => q.subject === subj.name);
+        const fresh = shuffleArray(subjPool.filter(q => !usedSet.has(q.id)));
+        const fallback = shuffleArray(subjPool.filter(q => usedSet.has(q.id)));
+        const picked = [...fresh, ...fallback].slice(0, perSubject);
+        picked.forEach(q => {
+          if (!selectedIds.has(q.id)) {
+            selected.push(q);
+            selectedIds.add(q.id);
+          }
+        });
+      });
+
+      // 2) หากยังไม่ครบ 30 ข้อ เติมจากข้อที่ยังไม่ซ้ำในคลังรวม
+      if (selected.length < targetCount) {
+        const remainFresh = shuffleArray(questionsBank.filter(q => !selectedIds.has(q.id) && !usedSet.has(q.id)));
+        const remainUsed = shuffleArray(questionsBank.filter(q => !selectedIds.has(q.id) && usedSet.has(q.id)));
+        [...remainFresh, ...remainUsed].slice(0, targetCount - selected.length).forEach(q => {
+          selected.push(q);
+          selectedIds.add(q.id);
+        });
+      }
+
+      const finalPool = shuffleArray(selected);
+
+      // บันทึกการใช้สิทธิ์และจดจำ ID ข้อสอบที่ใช้ไปแล้ว
+      state.count += 1;
+      state.usedIds = [...new Set([...state.usedIds, ...finalPool.map(q => q.id)])];
+      saveGuestTrialState(state);
+
       isGuestTrialSession = true;
       document.getElementById('authenticatedHeaderControls').classList.remove('hidden');
       document.getElementById('authenticatedHeaderControls').classList.add('flex');
       document.getElementById('navAdminBtn').classList.add('hidden');
-      document.getElementById('headerUserName').textContent = 'ผู้ทดลองทำข้อสอบ (ฟรี)';
-      document.getElementById('headerUserRole').textContent = `ชุดทดลอง ${pool.length} ข้อ`;
-      launchExam({ mode: 'trial', title: `ทดลองทำข้อสอบฟรี (${pool.length} ข้อ)`, questions: pool, durationMinutes: 15, instantFeedback: true });
+      document.getElementById('headerUserName').textContent = `ผู้ทดลองทำข้อสอบ (รอบที่ ${state.count}/${MAX_GUEST_TRIAL_ATTEMPTS})`;
+      document.getElementById('headerUserRole').textContent = `ชุดสุ่ม ${finalPool.length} ข้อ`;
+
+      launchExam({
+        mode: 'trial',
+        title: `ทดลองทำข้อสอบฟรี รอบที่ ${state.count}/${MAX_GUEST_TRIAL_ATTEMPTS} (${finalPool.length} ข้อ)`,
+        questions: finalPool,
+        durationMinutes: 35,
+        instantFeedback: true
+      });
     }
+
 
     function exitResultView() {
       if (isGuestTrialSession) {

@@ -200,9 +200,16 @@
       </div>
     </div>
   </div>
-  <div id="cdStatusNote" class="text-[11px] text-gold-light/90 mt-2">
+  <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gold-light/90">
+  <div id="cdStatusNote">
     ใช้เวลาที่เหลือให้คุ้มค่าที่สุด — ฝึกทำข้อสอบและทบทวนจุดอ่อนก่อนลงสนามจริง
   </div>
+  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 border border-gold/40 text-gold-light font-heading">
+    <span>👥 ผู้เข้าชม:</span>
+    <strong id="siteVisitorCount" class="text-white tabular-nums">--</strong>
+    <span>ครั้ง</span>
+  </div>
+</div>
 </div>
         
         <!-- Tabs -->
@@ -1541,9 +1548,29 @@ function startExamCountdown() {
   if (examCountdownTimer) clearInterval(examCountdownTimer);
   examCountdownTimer = setInterval(updateExamCountdown, 1000);
 }
+    async function loadAndTrackVisitorCount() {
+  const el = document.getElementById('siteVisitorCount');
+  if (!el) return;
+  try {
+    // กันนับซ้ำเวลาผู้เข้าชมคนเดิมกดรีเฟรชหน้าเว็บในแท็บเดิม
+    const alreadyCounted = sessionStorage.getItem('thaicops_visit_counted') === '1';
+    const method = alreadyCounted ? 'GET' : 'POST';
+    const res = await fetch(`${THAICOPS_API_BASE_URL}/api/visitors`, { method });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok && typeof data.count === 'number') {
+      el.textContent = data.count.toLocaleString('th-TH');
+      if (!alreadyCounted) sessionStorage.setItem('thaicops_visit_counted', '1');
+    }
+  } catch (err) {
+    console.warn('โหลดตัวนับผู้เข้าชมไม่สำเร็จ:', err);
+  }
+}
+
 
     window.addEventListener('DOMContentLoaded', async () => {
       startExamCountdown();
+      loadAndTrackVisitorCount();
       loadAdminConfigFromStorage();
       loadQuestionsFromStorage();
       loadExamSetsFromStorage();

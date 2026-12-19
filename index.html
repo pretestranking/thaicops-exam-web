@@ -1543,6 +1543,7 @@ function startExamCountdown() {
 }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      startExamCountdown();
       loadAdminConfigFromStorage();
       loadQuestionsFromStorage();
       loadExamSetsFromStorage();
@@ -1558,7 +1559,6 @@ function startExamCountdown() {
       setupKeyboardShortcuts();
       await loadStateFromFirebase();
       applyAuthenticatedState();
-      startExamCountdown();
     });
 
     function loadAdminConfigFromStorage() {

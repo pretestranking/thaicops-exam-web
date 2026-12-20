@@ -1757,15 +1757,42 @@ function startExamCountdown() {
       if (queueCount) queueCount.textContent = pendingRec;
     }
 
-    function loadSessionFromStorage() {
-      try { const raw = localStorage.getItem(STORAGE_KEY_SESSION); if (raw) currentSession = JSON.parse(raw); } catch (e) { currentSession = null; }
+       function loadSessionFromStorage() {
+      try {
+        // อ่านสิทธิ์ Admin จาก sessionStorage (หายทันทีเมื่อปิดแท็บ)
+        const adminRaw = sessionStorage.getItem(STORAGE_KEY_SESSION);
+        if (adminRaw) {
+          currentSession = JSON.parse(adminRaw);
+          return;
+        }
+        // อ่านสิทธิ์ผู้เข้าสอบจาก localStorage และเคลียร์ Admin เก่าที่อาจค้างอยู่
+        const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.role === 'admin') {
+            localStorage.removeItem(STORAGE_KEY_SESSION);
+            currentSession = null;
+            return;
+          }
+          currentSession = parsed;
+        }
+      } catch (e) { currentSession = null; }
     }
 
     function saveSessionToStorage(sessionObj) {
       currentSession = sessionObj;
-      if (sessionObj) localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionObj));
-      else localStorage.removeItem(STORAGE_KEY_SESSION);
+      if (!sessionObj) {
+        sessionStorage.removeItem(STORAGE_KEY_SESSION);
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+      } else if (sessionObj.role === 'admin') {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+        sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionObj));
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY_SESSION);
+        localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionObj));
+      }
     }
+
 
     // Membership & Payment Flow
     function openMembershipModal() {
@@ -2239,13 +2266,22 @@ function startExamCountdown() {
       headerControls.classList.add('flex');
       document.getElementById('headerUserName').textContent = currentSession.name;
 
-      if (currentSession.role === 'admin') {
+            if (currentSession.role === 'admin') {
+        if (!currentSession.token) {
+          saveSessionToStorage(null);
+          headerControls.classList.add('hidden');
+          headerControls.classList.remove('flex');
+          switchView('login');
+          return;
+        }
         document.getElementById('headerUserRole').textContent = 'บทบาท: ผู้ดูแลระบบ (Admin)';
         adminNavBtn.classList.remove('hidden');
         profileBar.classList.add('hidden');
         switchView('admin');
         switchAdminTab('payments');
-      } else {
+      }
+
+        else {
         document.getElementById('headerUserRole').textContent = `รหัสสอบ: ${currentSession.examCode}`;
         adminNavBtn.classList.add('hidden');
         renderExamineeProfileBar();

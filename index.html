@@ -163,7 +163,7 @@
               ระบบฝึกทำข้อสอบและสอบเสมือนจริง
             </h2>
             <p class="text-khaki-card text-xs sm:text-sm mt-1.5 leading-relaxed">
-              นายสิบตำรวจสายปราบปราม • ครบ 5 หมวดวิชา พร้อมเฉลยละเอียดและระบบสมาชิก LINE OA
+              นายสิบตำรวจสายปราบปราม • ครบ 6 หมวดวิชา พร้อมแท็กหัวข้อย่อยและระบบสมาชิก LINE OA
             </p>
           </div>
         </div>
@@ -382,10 +382,10 @@
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-lg font-bold text-maroon flex items-center gap-2">
             <span class="w-1.5 h-6 bg-maroon rounded-full"></span>
-            โครงสร้างข้อสอบทั้ง 5 หมวดวิชา (โควตาชุดใหญ่ 150 ข้อ: 30+25+30+35+30)
+            โครงสร้างข้อสอบทั้ง 6 หมวดวิชา (โควตาชุดใหญ่ 150 ข้อ: 30+25+30+35+20+10)
           </h3>
         </div>
-        <div id="subjectStatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+        <div id="subjectStatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -538,6 +538,7 @@
             <div class="flex items-center gap-2.5">
               <span id="qNumberBadge" class="px-3 py-1 rounded-lg bg-maroon text-white font-heading font-bold text-sm">ข้อที่ 1 / 50</span>
               <span id="qSubjectBadge" class="px-2.5 py-1 rounded-lg bg-white text-maroon-dark border border-khaki font-semibold text-xs sm:text-sm">คณิตศาสตร์</span>
+              <span id="qTopicBadge" class="hidden px-2.5 py-1 rounded-lg bg-gold/15 text-maroon border border-gold/50 font-semibold text-[11px] sm:text-xs"></span>
             </div>
             <button id="flagBtn" onclick="toggleFlagCurrent()" class="px-3 py-1.5 rounded-xl border border-khaki bg-white hover:bg-amber-50 text-gray-700 text-xs sm:text-sm font-semibold transition">
               <span id="flagBtnText">ปักธงทบทวน</span>
@@ -632,9 +633,17 @@
           </div>
 
           <div class="lg:col-span-8 space-y-3.5">
-            <h3 class="font-heading font-bold text-maroon text-base">ผลคะแนนและวิเคราะห์จุดแข็ง/จุดที่ควรทบทวนรายหมวดวิชา</h3>
+            <h3 class="font-heading font-bold text-maroon text-base">ผลคะแนนและวิเคราะห์จุดแข็ง/จุดที่ควรทบทวนรายหมวดวิชา (6 วิชา)</h3>
             <div id="resultSubjectBars" class="space-y-3"></div>
           </div>
+        </div>
+
+        <div id="resultTopicSection" class="hidden px-6 pb-6 pt-4 border-t border-khaki/70 bg-khaki-bg/35 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-heading font-bold text-maroon text-sm sm:text-base">เจาะลึกหัวข้อย่อย (topic) เรียงจากจุดที่ควรทบทวนก่อน</h3>
+            <span class="text-xs text-gray-600">เน้นสีแดงสำหรับหัวข้อที่ต่ำกว่า 60%</span>
+          </div>
+          <div id="resultTopicBars" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
       </div>
 
@@ -805,6 +814,10 @@
                 </label>
               </div>
 
+              <button onclick="confirmMigrateAndTag6Subjects()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-400 font-heading text-xs sm:text-sm font-semibold">
+                ★ จัดหมวด 6 วิชา &amp; แท็ก topic
+              </button>
+
               <button onclick="confirmShuffleNewSample50()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 font-heading text-xs sm:text-sm font-semibold">
                 🎲 สุ่มข้อสอบตัวอย่างใหม่ (50 ข้อ)
               </button>
@@ -812,18 +825,22 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-khaki/60">
-            <div class="sm:col-span-8">
-              <input type="text" id="bankSearchInput" oninput="renderQuestionBank(true)" placeholder="ค้นหาโจทย์ คำตอบ หรือคำอธิบาย..." class="w-full px-4 py-2.5 rounded-xl border border-khaki bg-khaki-bg/50 text-sm" />
+            <div class="sm:col-span-5">
+              <input type="text" id="bankSearchInput" oninput="renderQuestionBank(true)" placeholder="ค้นหาโจทย์ คำตอบ หัวข้อย่อย หรือคำอธิบาย..." class="w-full px-4 py-2.5 rounded-xl border border-khaki bg-khaki-bg/50 text-sm" />
             </div>
             <div class="sm:col-span-4">
               <select id="bankSubjectFilter" onchange="renderQuestionBank(true)" class="w-full px-3.5 py-2.5 rounded-xl border border-khaki bg-khaki-bg/50 text-sm font-semibold">
-                <option value="all">ทุกหมวดวิชา</option>
+                <option value="all">ทุกหมวดวิชา (6 วิชา)</option>
                 <option value="คณิตศาสตร์">คณิตศาสตร์</option>
                 <option value="ภาษาไทย">ภาษาไทย</option>
                 <option value="ภาษาอังกฤษ">ภาษาอังกฤษ</option>
                 <option value="คอมพิวเตอร์และเทคโนโลยีสารสนเทศ">คอมพิวเตอร์และเทคโนโลยีสารสนเทศ</option>
-                <option value="กฎหมายและสังคม วัฒนธรรม จริยธรรม">กฎหมายและสังคม วัฒนธรรม จริยธรรม</option>
+                <option value="กฎหมายที่ประชาชนควรรู้">กฎหมายที่ประชาชนควรรู้</option>
+                <option value="สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน">สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน</option>
               </select>
+            </div>
+            <div class="sm:col-span-3">
+              <input type="text" id="bankTopicFilter" list="topicSuggestions" oninput="renderQuestionBank(true)" placeholder="กรองหัวข้อย่อย (topic)..." class="w-full px-3.5 py-2.5 rounded-xl border border-khaki bg-khaki-bg/50 text-sm" />
             </div>
           </div>
         </div>
@@ -1057,16 +1074,24 @@
       </div>
       <form id="questionForm" onsubmit="saveQuestionForm(event)" class="p-6 space-y-4">
         <input type="hidden" id="editQId" />
-        <div>
-          <label class="block text-sm font-bold text-gray-800 mb-1">หมวดวิชา</label>
-          <select id="formSubject" required class="w-full px-3.5 py-2 rounded-xl border border-khaki bg-khaki-bg/50 font-semibold">
-            <option value="คณิตศาสตร์">คณิตศาสตร์</option>
-            <option value="ภาษาไทย">ภาษาไทย</option>
-            <option value="ภาษาอังกฤษ">ภาษาอังกฤษ</option>
-            <option value="คอมพิวเตอร์และเทคโนโลยีสารสนเทศ">คอมพิวเตอร์และเทคโนโลยีสารสนเทศ</option>
-            <option value="กฎหมายและสังคม วัฒนธรรม จริยธรรม">กฎหมายและสังคม วัฒนธรรม จริยธรรม</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-bold text-gray-800 mb-1">หมวดวิชา</label>
+            <select id="formSubject" required class="w-full px-3.5 py-2 rounded-xl border border-khaki bg-khaki-bg/50 font-semibold">
+              <option value="คณิตศาสตร์">คณิตศาสตร์</option>
+              <option value="ภาษาไทย">ภาษาไทย</option>
+              <option value="ภาษาอังกฤษ">ภาษาอังกฤษ</option>
+              <option value="คอมพิวเตอร์และเทคโนโลยีสารสนเทศ">คอมพิวเตอร์และเทคโนโลยีสารสนเทศ</option>
+              <option value="กฎหมายที่ประชาชนควรรู้">กฎหมายที่ประชาชนควรรู้</option>
+              <option value="สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน">สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-800 mb-1">หัวข้อย่อย (topic)</label>
+            <input type="text" id="formTopic" list="topicSuggestions" placeholder="เช่น อนุกรม, ป.อาญา, ไวยากรณ์" class="w-full px-3.5 py-2 rounded-xl border border-khaki bg-khaki-bg/50 text-sm" />
+          </div>
         </div>
+        <datalist id="topicSuggestions"></datalist>
         <div>
           <label class="block text-sm font-bold text-gray-800 mb-1">โจทย์คำถาม</label>
           <textarea id="formQuestion" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-khaki"></textarea>
@@ -1111,7 +1136,7 @@
       </div>
       <div class="p-6 space-y-4">
         <p class="text-xs sm:text-sm text-gray-700 bg-khaki-bg p-3 rounded-xl border border-khaki font-mono">
-          หมวดวิชา | โจทย์ | ตัวเลือก1 | ตัวเลือก2 | ตัวเลือก3 | ตัวเลือก4 | เลขข้อถูก(1-4) | คำอธิบายเฉลย
+          หมวดวิชา | โจทย์ | ตัวเลือก1 | ตัวเลือก2 | ตัวเลือก3 | ตัวเลือก4 | เลขข้อถูก(1-4) | คำอธิบายเฉลย | หัวข้อย่อย(ไม่บังคับ)
         </p>
         <textarea id="bulkImportText" rows="6" class="w-full px-3.5 py-2.5 rounded-xl border border-khaki font-mono text-xs sm:text-sm"></textarea>
         <div class="flex justify-end gap-2.5">
@@ -1224,7 +1249,7 @@
         let changed = false;
 
         if (Array.isArray(catalogObj.questions) && catalogObj.questions.length > 0) {
-          questionsBank = catalogObj.questions;
+          questionsBank = normalizeQuestionsArray(catalogObj.questions);
           localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(questionsBank));
           changed = true;
         }
@@ -1436,8 +1461,121 @@
       { name: 'ภาษาไทย', quota: 10, mock150Quota: 25, short: 'ภาษาไทย', icon: 'ก' },
       { name: 'ภาษาอังกฤษ', quota: 10, mock150Quota: 30, short: 'ภาษาอังกฤษ', icon: 'A' },
       { name: 'คอมพิวเตอร์และเทคโนโลยีสารสนเทศ', quota: 10, mock150Quota: 35, short: 'คอมพิวเตอร์ฯ', icon: '⌘' },
-      { name: 'กฎหมายและสังคม วัฒนธรรม จริยธรรม', quota: 10, mock150Quota: 30, short: 'กฎหมาย/สังคมฯ', icon: '⚖' }
+      { name: 'กฎหมายที่ประชาชนควรรู้', quota: 6, mock150Quota: 20, short: 'กฎหมาย', icon: '⚖' },
+      { name: 'สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน', quota: 4, mock150Quota: 10, short: 'สังคม/อาเซียน', icon: '◎' }
     ];
+
+    const LEGACY_SOCIAL_KEYWORDS = [
+      'สังคม', 'วัฒนธรรม', 'จริยธรรม', 'อาเซียน', 'asean', 'เศรษฐกิจพอเพียง',
+      'คุณธรรม', 'ประเพณี', 'ศาสนา', 'จิตอาสา', 'ประชาธิปไตย', 'ชุมชน',
+      'ยาเสพติด', 'พลเมือง', 'ภูมิปัญญา', 'ศีลธรรม', 'ห่วง', 'เงื่อนไขความรู้',
+      'ธรรมาภิบาล', 'สุจริต', 'หลักปฏิบัติต่อประชาชน', 'มรดกโลก', 'ประวัติศาสตร์'
+    ];
+
+    const TOPIC_RULES_BY_SUBJECT = {
+      'คณิตศาสตร์': [
+        { topic: 'สถิติและความน่าจะเป็น', keys: ['ค่าเฉลี่ย', 'มัธยฐาน', 'ฐานนิยม', 'ความน่าจะเป็น', 'สถิติ', 'แผนภูมิ', 'กราฟ'] },
+        { topic: 'อนุกรมและแบบรูป', keys: ['อนุกรม', 'ลำดับ', 'จำนวนถัดไป', 'ตัวถัดไป', 'โอเปอเรชัน', ' * '] },
+        { topic: 'ร้อยละ อัตราส่วน และกำไร-ขาดทุน', keys: ['%', 'ร้อยละ', 'เปอร์เซ็นต์', 'อัตราส่วน', 'ลดราคา', 'กำไร', 'ขาดทุน', 'ดอกเบี้ย', 'ต้นทุน'] },
+        { topic: 'อัตราเร็ว ระยะทาง และงาน', keys: ['ความเร็ว', 'ระยะทาง', 'กม./ชม', 'คนงาน', 'เสร็จใน', 'ทำงานชิ้นหนึ่ง', 'ชั่วโมง', 'นาที'] },
+        { topic: 'เรขาคณิตและพื้นที่', keys: ['พื้นที่', 'เส้นรอบรูป', 'สี่เหลี่ยม', 'สามเหลี่ยม', 'วงกลม', 'ปริมาตร', 'มุม', 'ทรงกระบอก'] },
+        { topic: 'สมการ เศษส่วน และจำนวน', keys: ['สมการ', 'จำนวนคู่', 'จำนวนคี่', 'เศษส่วน', 'ห.ร.ม', 'ค.ร.น', 'จำนวนเต็ม', 'ร้อยละ'] }
+      ],
+      'ภาษาไทย': [
+        { topic: 'การสะกดคำและตัวการันต์', keys: ['สะกด', 'การันต์', 'เขียนถูก', 'คำถูก', 'คำผิด'] },
+        { topic: 'การสร้างคำ (ประสม/สมาส/สนธิ/ซ้อน)', keys: ['ประสม', 'สมาส', 'สนธิ', 'คำซ้อน', 'คำซ้ำ', 'ลักษณะการสร้างคำ'] },
+        { topic: 'สำนวน สุภาษิต และคำพังเพย', keys: ['สำนวน', 'สุภาษิต', 'คำพังเพย', 'อุปมา'] },
+        { topic: 'ราชาศัพท์และคำสุภาพ', keys: ['ราชาศัพท์', 'พระมหากษัตริย์', 'คำสุภาพ', 'ทรง'] },
+        { topic: 'ประโยคและภาษาราชการ', keys: ['ประโยค', 'ความรวม', 'ความซ้อน', 'ความเดียว', 'ภาษาราชการ', 'หนังสือราชการ'] },
+        { topic: 'คำศัพท์และความหมาย', keys: ['หมายความว่า', 'ความหมาย', 'คำไวพจน์', 'อ่านจับใจความ'] }
+      ],
+      'ภาษาอังกฤษ': [
+        { topic: 'Vocabulary (คำศัพท์)', keys: ['closest in meaning', 'synonym', 'antonym', 'meaning', 'suspected of', 'called'] },
+        { topic: 'Tenses & Grammar', keys: ['yesterday', 'last month', 'every night', 'if you', 'there ________', 'tense', 'passive', 'verb'] },
+        { topic: 'Prepositions & Parts of Speech', keys: ['arrived', 'preposition', 'noun', 'adjective', 'adverb', 'pronoun', 'card', 'clear'] },
+        { topic: 'Conversation & Reading', keys: ['conversation', 'dialogue', 'passage', 'read the', 'what does'] }
+      ],
+      'คอมพิวเตอร์และเทคโนโลยีสารสนเทศ': [
+        { topic: 'ความมั่นคงปลอดภัยไซเบอร์', keys: ['phishing', 'ransomware', 'malware', 'ไวรัส', 'เข้ารหัส', 'https', 'tls', 'ssl', 'password', 'รหัสผ่าน', '2fa', 'ความปลอดภัย', 'backup', 'สำรองข้อมูล', 'firewall'] },
+        { topic: 'ฮาร์ดแวร์และหน่วยความจำ', keys: ['usb', 'rom', 'ram', 'cpu', 'ฮาร์ดแวร์', 'หน่วยความจำ', 'เมนบอร์ด', 'ssd', 'hdd'] },
+        { topic: 'เครือข่ายและอินเทอร์เน็ต', keys: ['เครือข่าย', 'router', 'switch', 'ip', 'dns', 'lan', 'wan', 'wifi', 'โปรโตคอล', 'อินเทอร์เน็ต'] },
+        { topic: 'ซอฟต์แวร์และเอกสารสำนักงาน', keys: ['.xlsx', '.docx', '.pptx', '.pdf', 'ตารางคำนวณ', 'excel', 'word', 'powerpoint', 'สูตร', 'ซอฟต์แวร์', 'ระบบปฏิบัติการ', 'os'] }
+      ],
+      'กฎหมายที่ประชาชนควรรู้': [
+        { topic: 'กฎหมายอาญา (ป.อ.)', keys: ['คดีอาญา', 'ประมวลกฎหมายอาญา', 'ป.อ.', 'อายุความ', 'โทษจำคุก', 'ลักทรัพย์', 'ฆ่า', 'พยายาม', 'สินบน', 'ทุจริต', 'ป้องกันโดยชอบ'] },
+        { topic: 'วิธีพิจารณาความอาญา (ป.วิ.อาญา)', keys: ['ความผิดซึ่งหน้า', 'จับกุม', 'ค้น', 'สอบสวน', 'ป.วิ.อ', 'วิธีพิจารณาความอาญา', 'หมายจับ', 'หมายค้น', 'ประกันตัว', 'พยาน'] },
+        { topic: 'กฎหมายปกครองและท้องที่', keys: ['ปกครองท้องที่', 'ผู้ใหญ่บ้าน', 'กำนัน', 'ยุบกระทรวง', 'ทบวง', 'กรม', 'พ.ร.บ.', 'ระเบียบบริหารราชการ', 'พระราชกฤษฎีกา', 'พระราชบัญญัติ'] },
+        { topic: 'รัฐธรรมนูญและหลักนิติธรรม', keys: ['รัฐธรรมนูญ', 'นิติธรรม', 'rule of law', 'สิทธิเสรีภาพ', 'ศาลรัฐธรรมนูญ', 'อำนาจอธิปไตย'] },
+        { topic: 'กฎหมายแพ่งและกฎหมายตำรวจ', keys: ['แพ่ง', 'นิติกรรม', 'สัญญา', 'มรดก', 'ละเมิด', 'พ.ร.บ.ตำรวจ', 'วินัยตำรวจ'] }
+      ],
+      'สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน': [
+        { topic: 'จริยธรรมตำรวจและธรรมาภิบาล', keys: ['จริยธรรม', 'คุณธรรม', 'สุจริต', 'ธรรมาภิบาล', 'สินบน', 'วินัย', 'บริการประชาชน', 'ปฏิบัติหน้าที่'] },
+        { topic: 'ปรัชญาของเศรษฐกิจพอเพียง', keys: ['เศรษฐกิจพอเพียง', '3 ห่วง', '2 เงื่อนไข', 'พอประมาณ', 'มีเหตุผล', 'ภูมิคุ้มกัน'] },
+        { topic: 'ความรู้เกี่ยวกับอาเซียน', keys: ['อาเซียน', 'asean', 'กฎบัตร', 'ประชาคม', 'สมาชิกอาเซียน'] },
+        { topic: 'สังคม ชุมชน และยาเสพติด', keys: ['ยาเสพติด', 'ชุมชน', 'สังคม', 'ประชาธิปไตย', 'จิตอาสา', 'พลเมือง', 'สิทธิมนุษยชน'] },
+        { topic: 'วัฒนธรรม ประเพณี และศาสนา', keys: ['วัฒนธรรม', 'ประเพณี', 'ศาสนา', 'ภูมิปัญญา', 'ประวัติศาสตร์', 'มรดก'] }
+      ]
+    };
+
+    function normalizeSubjectName(rawSubj, qText = '', explanation = '') {
+      const s = (rawSubj || '').toString().trim();
+      const valid = SUBJECT_CONFIG.map(cfg => cfg.name);
+      if (valid.includes(s)) return s;
+
+      const combined = `${qText || ''} ${explanation || ''}`.toLowerCase();
+      if (s === 'กฎหมายและสังคม วัฒนธรรม จริยธรรม' || s.includes('กฎหมายและสังคม') || s.includes('กฎหมาย/สังคม')) {
+        const isSocial = LEGACY_SOCIAL_KEYWORDS.some(k => combined.includes(k));
+        return isSocial ? 'สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน' : 'กฎหมายที่ประชาชนควรรู้';
+      }
+      if (s.includes('คณิต') || s.includes('ความสามารถทั่วไป')) return 'คณิตศาสตร์';
+      if (s.includes('ไทย')) return 'ภาษาไทย';
+      if (s.includes('อังกฤษ') || s.toLowerCase().includes('eng')) return 'ภาษาอังกฤษ';
+      if (s.includes('คอม')) return 'คอมพิวเตอร์และเทคโนโลยีสารสนเทศ';
+      if (s.includes('อาเซียน') || s.includes('สังคม') || s.includes('วัฒนธรรม') || s.includes('จริยธรรม')) {
+        return 'สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน';
+      }
+      if (s.includes('กฎหมาย')) return 'กฎหมายที่ประชาชนควรรู้';
+      return valid[0];
+    }
+
+    function inferQuestionTopic(subject, qText = '', explanation = '') {
+      const rules = TOPIC_RULES_BY_SUBJECT[subject] || [];
+      const hay = `${qText || ''} ${explanation || ''}`.toLowerCase();
+      for (const r of rules) {
+        if (r.keys.some(k => hay.includes(k.toLowerCase()))) return r.topic;
+      }
+      const fallbackBySubject = {
+        'คณิตศาสตร์': 'คณิตศาสตร์ทั่วไป',
+        'ภาษาไทย': 'หลักภาษาไทยทั่วไป',
+        'ภาษาอังกฤษ': 'ภาษาอังกฤษทั่วไป',
+        'คอมพิวเตอร์และเทคโนโลยีสารสนเทศ': 'เทคโนโลยีสารสนเทศทั่วไป',
+        'กฎหมายที่ประชาชนควรรู้': 'ความรู้กฎหมายทั่วไป',
+        'สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน': 'สังคมและจริยธรรมทั่วไป'
+      };
+      return fallbackBySubject[subject] || 'ทั่วไป';
+    }
+
+    function normalizeQuestionRecord(q) {
+      if (!q || typeof q !== 'object') return q;
+      const subject = normalizeSubjectName(q.subject, q.question, q.explanation);
+      const rawTopic = (q.topic || '').toString().trim();
+      const topic = rawTopic || inferQuestionTopic(subject, q.question, q.explanation);
+      return { ...q, subject, topic };
+    }
+
+    function normalizeQuestionsArray(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(normalizeQuestionRecord);
+    }
+
+    function refreshTopicSuggestionsDatalist() {
+      const dl = document.getElementById('topicSuggestions');
+      if (!dl) return;
+      const topics = new Set();
+      Object.values(TOPIC_RULES_BY_SUBJECT).forEach(list => list.forEach(item => topics.add(item.topic)));
+      questionsBank.forEach(q => { if (q.topic) topics.add(q.topic); });
+      dl.innerHTML = [...topics].sort((a, b) => a.localeCompare(b, 'th')).map(t => `<option value="${t}"></option>`).join('');
+    }
 
     const INITIAL_QUESTIONS = [
       { id: 'sup_q001', isTrial: true, subject: 'คณิตศาสตร์', question: 'กำหนดข้อมูล 3, 4, 5, 8, 10 ค่าเฉลี่ยเลขคณิต และมัธยฐานอยู่ในข้อใด', options: ['ค่าเฉลี่ยเลขคณิต = 6, มัธยฐาน = 5', 'ค่าเฉลี่ยเลขคณิต = 7, มัธยฐาน = 5.5', 'ค่าเฉลี่ยเลขคณิต = 6, มัธยฐาน = 6', 'ค่าเฉลี่ยเลขคณิต = 7, มัธยฐาน = 5'], answer: 0, explanation: 'ค่าเฉลี่ยเลขคณิต = (3 + 4 + 5 + 8 + 10) ÷ 5 = 30 ÷ 5 = 6 และมัธยฐานของข้อมูลเรียงลำดับแล้วคือ 5' },
@@ -1711,12 +1849,12 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            questionsBank = parsed;
+            questionsBank = normalizeQuestionsArray(parsed);
             return;
           }
         }
       } catch (e) {}
-      questionsBank = JSON.parse(JSON.stringify(INITIAL_QUESTIONS));
+      questionsBank = normalizeQuestionsArray(JSON.parse(JSON.stringify(INITIAL_QUESTIONS)));
       saveQuestionsToStorage();
     }
 
@@ -1764,7 +1902,7 @@
       if (fullCircleEl) fullCircleEl.textContent = plan.count;
       if (fullDescEl) {
         fullDescEl.textContent = plan.use150Quota
-          ? 'สุ่มจัดชุดข้อสอบมาตรฐาน 150 ข้อ (คณิต 30, ไทย 25, อังกฤษ 30, คอมฯ 35, กฎหมาย/สังคม 30) จับเวลา 180 นาที พร้อมบันทึกอัตโนมัติและเฉลยละเอียด'
+          ? 'สุ่มจัดชุดข้อสอบมาตรฐาน 150 ข้อ (คณิต 30, ไทย 25, อังกฤษ 30, คอมฯ 35, กฎหมาย 20, สังคม/อาเซียน 10) จับเวลา 180 นาที พร้อมบันทึกอัตโนมัติและเฉลยละเอียด'
           : `คลังปัจจุบันมี ${total} ข้อ ระบบจะสุ่มจัดชุด ${total} ข้อ จับเวลา 180 นาที (เมื่อนำเข้าคลังเพิ่มครบโควตาจะจัดชุดเต็ม 150 ข้ออัตโนมัติ)`;
       }
     }
@@ -3174,6 +3312,12 @@
       if (!q) return;
       document.getElementById('qNumberBadge').textContent = `ข้อที่ ${idx + 1} / ${currentExam.questions.length}`;
       document.getElementById('qSubjectBadge').textContent = q.subject;
+      const topicBadge = document.getElementById('qTopicBadge');
+      if (topicBadge) {
+        const tLabel = (q.topic || inferQuestionTopic(q.subject, q.question, q.explanation) || '').trim();
+        topicBadge.textContent = tLabel ? `# ${tLabel}` : '';
+        topicBadge.classList.toggle('hidden', !tLabel);
+      }
       document.getElementById('qText').textContent = q.question;
       const imgBox = document.getElementById('qImageBox');
       if (imgBox) {
@@ -3288,18 +3432,26 @@
       const total = currentExam.questions.length;
       let correctCount = 0;
       const subjStats = {};
+      const topicStats = {};
       SUBJECT_CONFIG.forEach(s => { subjStats[s.name] = { name: s.name, short: s.short, correct: 0, total: 0 }; });
       const wrongIdsSet = new Set(getWrongQuestionIds());
       const attemptWrongIds = [];
       const wrongDetails = [];
 
       currentExam.questions.forEach((q, idx) => {
+        const qTopic = (q.topic || inferQuestionTopic(q.subject, q.question, q.explanation) || 'ทั่วไป').trim();
         if (!subjStats[q.subject]) subjStats[q.subject] = { name: q.subject, short: q.subject, correct: 0, total: 0 };
         subjStats[q.subject].total++;
+        const topicKey = `${q.subject}||${qTopic}`;
+        if (!topicStats[topicKey]) {
+          const cfg = SUBJECT_CONFIG.find(s => s.name === q.subject);
+          topicStats[topicKey] = { subject: q.subject, short: cfg ? cfg.short : q.subject, topic: qTopic, correct: 0, total: 0 };
+        }
+        topicStats[topicKey].total++;
         const userAns = currentExam.userAnswers[idx];
         const isCorrect = userAns !== undefined && userAns === q.answer;
         if (isCorrect) {
-          correctCount++; subjStats[q.subject].correct++;
+          correctCount++; subjStats[q.subject].correct++; topicStats[topicKey].correct++;
           if (!isGuestTrialSession && currentExam.mode === 'wrong_review') wrongIdsSet.delete(q.id);
         } else {
           if (!isGuestTrialSession && q.id) wrongIdsSet.add(q.id);
@@ -3307,6 +3459,7 @@
           wrongDetails.push({
             number: idx + 1,
             subject: q.subject,
+            topic: qTopic,
             question: q.question,
             userChoice: userAns !== undefined ? q.options[userAns] : null,
             correctChoice: q.options[q.answer],
@@ -3328,6 +3481,12 @@
         .filter(st => st.total > 0 && (st.correct / st.total) < 0.6)
         .map(st => st.short);
 
+      const topicSummary = Object.values(topicStats)
+        .filter(st => st.total > 0)
+        .map(st => ({ ...st, percent: Math.round((st.correct / st.total) * 100) }))
+        .sort((a, b) => a.percent - b.percent || b.total - a.total);
+      const weakTopics = topicSummary.filter(st => st.percent < 60).map(st => `${st.short}: ${st.topic}`);
+
       lastResultSnapshot = {
         exportedAt: new Date().toISOString(),
         title: currentExam.title,
@@ -3337,6 +3496,8 @@
         passed,
         timeUsed: timeUsedStr,
         subjectSummary: Object.values(subjStats).filter(st => st.total > 0),
+        topicSummary,
+        weakTopics,
         wrongQuestions: wrongDetails
       };
 
@@ -3384,6 +3545,35 @@
           </div>
         `;
       });
+
+      const topicSection = document.getElementById('resultTopicSection');
+      const topicBars = document.getElementById('resultTopicBars');
+      if (topicSection && topicBars) {
+        if (topicSummary.length > 0) {
+          topicSection.classList.remove('hidden');
+          topicBars.innerHTML = topicSummary.map(st => {
+            const p = st.percent;
+            const badgeCls = p >= 70 ? 'bg-emerald-100 text-emerald-800' : (p >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800');
+            const barCls = p >= 70 ? 'bg-emerald-600' : (p >= 60 ? 'bg-amber-500' : 'bg-red-600');
+            return `
+              <div class="bg-white rounded-xl border border-khaki/80 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                  <div class="min-w-0 truncate">
+                    <span class="font-heading font-bold text-maroon-dark">${st.topic}</span>
+                    <span class="text-[11px] text-gray-500 ml-1">(${st.short})</span>
+                  </div>
+                  <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-heading font-bold ${badgeCls}">${st.correct}/${st.total} (${p}%)</span>
+                </div>
+                <div class="w-full h-2 bg-khaki-bg rounded-full overflow-hidden">
+                  <div class="h-full ${barCls} rounded-full" style="width:${p}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          topicSection.classList.add('hidden');
+        }
+      }
 
       document.getElementById('rfAllCount').textContent = total;
       document.getElementById('rfWrongCount').textContent = total - correctCount;
@@ -3441,7 +3631,7 @@
         const card = document.createElement('div');
         card.className = `rounded-2xl border-2 p-5 space-y-3 ${isCorrect ? 'border-emerald-200 bg-emerald-50/20' : 'border-red-200 bg-red-50/20'}`;
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-maroon text-white font-heading font-bold text-xs">ข้อ ${idx + 1} • ${q.subject}</span><span class="px-2.5 py-0.5 rounded-lg ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'} text-xs font-heading font-bold">${isCorrect ? '✓ ตอบถูก' : '✗ ผิด/ไม่ได้ตอบ'}</span></div>
+          <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-lg bg-maroon text-white font-heading font-bold text-xs">ข้อ ${idx + 1} • ${q.subject}</span>${q.topic ? `<span class="px-2 py-0.5 rounded-lg bg-gold/20 text-maroon border border-gold/50 text-[11px] font-semibold"># ${q.topic}</span>` : ''}</div><span class="px-2.5 py-0.5 rounded-lg ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'} text-xs font-heading font-bold">${isCorrect ? '✓ ตอบถูก' : '✗ ผิด/ไม่ได้ตอบ'}</span></div>
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
           ${q.image ? `<div class="my-2"><img src="${q.image}" alt="ภาพประกอบ" loading="lazy" class="max-h-56 rounded-xl border border-khaki bg-white object-contain" /></div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oIdx) => `<div class="p-2.5 rounded-xl border text-sm ${oIdx === q.answer ? 'bg-emerald-100/80 border-emerald-500 text-emerald-950 font-bold' : (oIdx === userAns ? 'bg-red-100/80 border-red-400 text-red-950' : 'bg-white border-gray-200')}">${oIdx + 1}. ${opt}</div>`).join('')}</div>
@@ -3466,13 +3656,17 @@
 
     function renderQuestionBank(resetLimit = false) {
       if (resetLimit) bankShowAll = false;
+      refreshTopicSuggestionsDatalist();
       const container = document.getElementById('bankListContainer');
       const keyword = (document.getElementById('bankSearchInput').value || '').trim().toLowerCase();
       const subjFilter = document.getElementById('bankSubjectFilter').value;
+      const topicFilter = (document.getElementById('bankTopicFilter')?.value || '').trim().toLowerCase();
       const filtered = questionsBank.filter(q => {
+        const qTopic = (q.topic || '').toLowerCase();
         const matchSubj = subjFilter === 'all' || q.subject === subjFilter;
-        const matchKey = !keyword || q.question.toLowerCase().includes(keyword) || q.options.some(o => o.toLowerCase().includes(keyword));
-        return matchSubj && matchKey;
+        const matchTopic = !topicFilter || qTopic.includes(topicFilter);
+        const matchKey = !keyword || q.question.toLowerCase().includes(keyword) || qTopic.includes(keyword) || (q.explanation || '').toLowerCase().includes(keyword) || q.options.some(o => o.toLowerCase().includes(keyword));
+        return matchSubj && matchTopic && matchKey;
       });
 
       const visibleList = bankShowAll ? filtered : filtered.slice(0, 100);
@@ -3497,7 +3691,7 @@
       container.innerHTML = visibleList.map((q, i) => `
         <div class="bg-white rounded-2xl border border-khaki p-4 sm:p-5 shadow-sm space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-maroon text-white font-heading font-bold text-xs">#${i + 1}</span><span class="px-2.5 py-0.5 rounded-lg bg-khaki-bg text-maroon-dark border border-khaki text-xs font-semibold">${q.subject}</span>${q.isTrial ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">ทดลองฟรี</span>' : ''}</div>
+            <div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-maroon text-white font-heading font-bold text-xs">#${i + 1}</span><span class="px-2.5 py-0.5 rounded-lg bg-khaki-bg text-maroon-dark border border-khaki text-xs font-semibold">${q.subject}</span>${q.topic ? `<span class="px-2 py-0.5 rounded-lg bg-gold/20 text-maroon border border-gold/50 text-[11px] font-semibold"># ${q.topic}</span>` : ''}${q.isTrial ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">ทดลองฟรี</span>' : ''}</div>
             <div class="flex items-center gap-2"><button onclick="openEditQuestionModal('${q.id}')" class="px-3 py-1 rounded-lg bg-khaki-bg hover:bg-khaki-card text-maroon-dark text-xs font-heading font-semibold">แก้ไข</button><button onclick="deleteQuestion('${q.id}')" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-heading font-semibold">ลบ</button></div>
           </div>
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
@@ -3509,8 +3703,10 @@
     }
 
     function openAddQuestionModal() {
+      refreshTopicSuggestionsDatalist();
       document.getElementById('qFormTitle').textContent = 'เพิ่มข้อสอบใหม่';
       document.getElementById('editQId').value = ''; document.getElementById('questionForm').reset();
+      document.getElementById('formTopic').value = '';
       const modal = document.getElementById('questionFormModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
@@ -3518,7 +3714,9 @@
       const q = questionsBank.find(item => item.id === id);
       if (!q) return;
       document.getElementById('qFormTitle').textContent = 'แก้ไขข้อสอบ';
+      refreshTopicSuggestionsDatalist();
       document.getElementById('editQId').value = q.id; document.getElementById('formSubject').value = q.subject;
+      document.getElementById('formTopic').value = q.topic || '';
       document.getElementById('formQuestion').value = q.question;
       document.getElementById('formOpt0').value = q.options[0] || ''; document.getElementById('formOpt1').value = q.options[1] || '';
       document.getElementById('formOpt2').value = q.options[2] || ''; document.getElementById('formOpt3').value = q.options[3] || '';
@@ -3533,14 +3731,19 @@
       e.preventDefault();
       const id = document.getElementById('editQId').value;
       const imgVal = document.getElementById('formImage').value.trim();
+      const subjVal = document.getElementById('formSubject').value;
+      const qTextVal = document.getElementById('formQuestion').value.trim();
+      const expVal = document.getElementById('formExplanation').value.trim();
+      const topicVal = document.getElementById('formTopic').value.trim() || inferQuestionTopic(subjVal, qTextVal, expVal);
       const newObj = {
         id: id || 'custom_' + Date.now(), isTrial: false,
-        subject: document.getElementById('formSubject').value,
+        subject: subjVal,
+        topic: topicVal,
         ...(imgVal ? { image: imgVal } : { image: '' }),
-        question: document.getElementById('formQuestion').value.trim(),
+        question: qTextVal,
         options: [document.getElementById('formOpt0').value.trim(), document.getElementById('formOpt1').value.trim(), document.getElementById('formOpt2').value.trim(), document.getElementById('formOpt3').value.trim()],
         answer: parseInt(document.getElementById('formAnswer').value, 10),
-        explanation: document.getElementById('formExplanation').value.trim()
+        explanation: expVal
       };
 
       if (id) { const idx = questionsBank.findIndex(item => item.id === id); if (idx !== -1) questionsBank[idx] = { ...questionsBank[idx], ...newObj }; }
@@ -3566,9 +3769,10 @@
       lines.forEach((line, idx) => {
         const parts = line.split('|').map(p => p.trim());
         if (parts.length >= 7) {
-          const subj = validSubjects.includes(parts[0]) ? parts[0] : validSubjects[0];
+          const subj = normalizeSubjectName(parts[0], parts[1], parts[7] || '');
+          const topic = (parts[8] || '').trim() || inferQuestionTopic(subj, parts[1], parts[7] || '');
           const ansNum = parseInt(parts[6], 10);
-          questionsBank.push({ id: `bulk_${Date.now()}_${idx}`, isTrial: false, subject: subj, question: parts[1], options: [parts[2], parts[3], parts[4], parts[5]], answer: (ansNum >= 1 && ansNum <= 4) ? ansNum - 1 : 0, explanation: parts[7] || '' });
+          questionsBank.push({ id: `bulk_${Date.now()}_${idx}`, isTrial: false, subject: subj, topic, question: parts[1], options: [parts[2], parts[3], parts[4], parts[5]], answer: (ansNum >= 1 && ansNum <= 4) ? ansNum - 1 : 0, explanation: parts[7] || '' });
           count++;
         }
       });
@@ -3599,20 +3803,21 @@
         ansIdx = (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 3) ? parsed : 0;
       }
 
-      const validSubjects = SUBJECT_CONFIG.map(s => s.name);
-      const rawSubj = (rawItem.subject || '').toString().trim();
-      const subj = validSubjects.includes(rawSubj) ? rawSubj : validSubjects[0];
+      const expText = (rawItem.explanation || '').toString().trim();
+      const subj = normalizeSubjectName(rawItem.subject || '', qText, expText);
+      const topic = (rawItem.topic || rawItem.subtopic || '').toString().trim() || inferQuestionTopic(subj, qText, expText);
       const image = (rawItem.image || rawItem.imageUrl || rawItem.img || '').toString().trim();
 
       return {
         id: rawItem.id || rawItem.question_id || `json_${Date.now()}_${index}`,
         isTrial: Boolean(rawItem.isTrial),
         subject: subj,
+        topic,
         ...(image ? { image } : {}),
         question: qText,
         options: opts.slice(0, 4),
         answer: Math.max(0, Math.min(3, ansIdx)),
-        explanation: (rawItem.explanation || '').toString().trim()
+        explanation: expText
       };
     }
 
@@ -3668,6 +3873,25 @@
         event.target.value = '';
       };
       reader.readAsText(file);
+    }
+
+    function confirmMigrateAndTag6Subjects() {
+      const counts = {};
+      SUBJECT_CONFIG.forEach(s => { counts[s.name] = 0; });
+      const preview = normalizeQuestionsArray(questionsBank);
+      preview.forEach(q => { counts[q.subject] = (counts[q.subject] || 0) + 1; });
+      const summaryLines = SUBJECT_CONFIG.map(s => `• ${s.short}: ${counts[s.name] || 0} ข้อ`).join('\n');
+      showConfirmModal(
+        'จัดหมวด 6 วิชา & แท็ก topic อัตโนมัติ',
+        `ระบบจะแยกวิชา "กฎหมายและสังคมฯ" และเติมแท็กหัวข้อย่อย (topic) ให้ข้อสอบทั้ง ${questionsBank.length} ข้อ (โดยคงแท็กที่คุณตั้งเองไว้เหมือนเดิม)\n\nสรุปจำนวนหลังจัดหมวด:\n${summaryLines}\n\nต้องการบันทึกและซิงก์ขึ้น Firestore เลยหรือไม่?`,
+        () => {
+          questionsBank = preview;
+          saveQuestionsToStorage();
+          renderQuestionBank();
+          renderDashboard();
+          showToast(`จัดหมวด 6 วิชาและแท็ก topic ครบ ${questionsBank.length} ข้อแล้ว`, 'success');
+        }
+      );
     }
 
     function confirmShuffleNewSample50() {

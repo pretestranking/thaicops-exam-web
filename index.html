@@ -91,7 +91,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-xs font-heading uppercase tracking-wider px-2 py-0.5 rounded bg-gold/20 text-gold-light border border-gold/40">สายปราบปราม</span>
-            <span class="text-xs text-khaki-card/90 hidden sm:inline">คลังข้อสอบในระบบ: <strong id="headerBankCount" class="text-gold-light">50</strong> ข้อ</span>
+            <span class="text-xs text-khaki-card/90 hidden sm:inline">คลังข้อสอบในระบบ: <strong id="headerBankCount" class="text-gold-light">--</strong> ข้อ</span>
           </div>
           <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight text-white leading-snug">
             ระบบฝึกทำข้อสอบและสอบเสมือนจริง นายสิบตำรวจสายปราบปราม
@@ -108,7 +108,7 @@
 
           <!-- Admin Only Button -->
           <button id="navAdminBtn" onclick="navigateTo('admin')" data-nav="admin" class="hidden nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium transition flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 relative">
-            <span>ระบบแอดมิน (<span id="navTotalCount">50</span>)</span>
+            <span>ระบบแอดมิน (<span id="navTotalCount">--</span>)</span>
             <span id="navAlertBadge" class="hidden -top-1.5 -right-1.5 absolute w-5 h-5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center shadow">0</span>
           </button>
         </nav>
@@ -149,7 +149,7 @@
     <section id="view-login" class="max-w-3xl mx-auto my-4 sm:my-8">
       <div class="bg-white rounded-3xl border-2 border-maroon/25 shadow-2xl overflow-hidden">
 
-        <!-- Banner Header (นำภาพแบนเนอร์ที่สร้างมาบันทึกเป็น banner.png วางคู่กับ index.html) -->
+        <!-- Banner Header -->
         <div class="relative bg-maroon-dark border-b-4 border-gold overflow-hidden min-h-[195px] sm:min-h-[240px] flex items-center">
           <img src="banner.png" alt="แบนเนอร์ระบบฝึกทำข้อสอบนายสิบตำรวจสายปราบปราม"
                class="absolute inset-0 w-full h-full object-cover object-right-top"
@@ -167,51 +167,52 @@
             </p>
           </div>
         </div>
-<!-- Golden Digital Countdown -->
-<div class="bg-gradient-to-r from-[#2B050A] via-[#480912] to-[#2B050A] px-5 py-4 border-b-2 border-gold/80 text-white">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-    <div>
-      <div class="inline-flex items-center gap-1.5 text-[11px] font-heading uppercase tracking-wider text-gold-light">
-        <span>✦ GOLDEN COUNTDOWN</span>
-        <span>•</span>
-        <span>โอกาสทองเตรียมสอบ</span>
-      </div>
-      <div class="text-sm sm:text-base font-heading font-bold text-white mt-0.5">
-        เหลือเวลาถึงวันสอบ: <span class="text-gold-light">17 ม.ค. 70 เวลา 13:30 น.</span>
-      </div>
-    </div>
 
-    <div id="examCountdownGrid" class="grid grid-cols-4 gap-2 text-center shrink-0">
-      <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
-        <div id="cdDays" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
-        <div class="text-[10px] text-khaki-card/90 mt-1">วัน</div>
-      </div>
-      <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
-        <div id="cdHours" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
-        <div class="text-[10px] text-khaki-card/90 mt-1">ชั่วโมง</div>
-      </div>
-      <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
-        <div id="cdMinutes" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
-        <div class="text-[10px] text-khaki-card/90 mt-1">นาที</div>
-      </div>
-      <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
-        <div id="cdSeconds" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
-        <div class="text-[10px] text-khaki-card/90 mt-1">วินาที</div>
-      </div>
-    </div>
-  </div>
-  <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gold-light/90">
-  <div id="cdStatusNote">
-    ใช้เวลาที่เหลือให้คุ้มค่าที่สุด — ฝึกทำข้อสอบและทบทวนจุดอ่อนก่อนลงสนามจริง
-  </div>
-  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 border border-gold/40 text-gold-light font-heading">
-    <span>👥 ผู้เข้าชม:</span>
-    <strong id="siteVisitorCount" class="text-white tabular-nums">--</strong>
-    <span>ครั้ง</span>
-  </div>
-</div>
-</div>
-        
+        <!-- Golden Digital Countdown -->
+        <div class="bg-gradient-to-r from-[#2B050A] via-[#480912] to-[#2B050A] px-5 py-4 border-b-2 border-gold/80 text-white">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-heading uppercase tracking-wider text-gold-light">
+                <span>★ GOLDEN COUNTDOWN</span>
+                <span>•</span>
+                <span>โอกาสทองเตรียมสอบ</span>
+              </div>
+              <div class="text-sm sm:text-base font-heading font-bold text-white mt-0.5">
+                เหลือเวลาถึงวันสอบ: <span class="text-gold-light">17 ม.ค. 70 เวลา 13:30 น.</span>
+              </div>
+            </div>
+
+            <div id="examCountdownGrid" class="grid grid-cols-4 gap-2 text-center shrink-0">
+              <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
+                <div id="cdDays" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
+                <div class="text-[10px] text-khaki-card/90 mt-1">วัน</div>
+              </div>
+              <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
+                <div id="cdHours" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
+                <div class="text-[10px] text-khaki-card/90 mt-1">ชั่วโมง</div>
+              </div>
+              <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
+                <div id="cdMinutes" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
+                <div class="text-[10px] text-khaki-card/90 mt-1">นาที</div>
+              </div>
+              <div class="bg-black/45 border border-gold/50 rounded-xl px-2.5 py-1.5 min-w-[62px] shadow-inner">
+                <div id="cdSeconds" class="font-heading font-extrabold text-lg sm:text-xl text-gold leading-none tabular-nums">--</div>
+                <div class="text-[10px] text-khaki-card/90 mt-1">วินาที</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gold-light/90">
+            <div id="cdStatusNote">
+              ใช้เวลาที่เหลือให้คุ้มค่าที่สุด — ฝึกทำข้อสอบและทบทวนจุดอ่อนก่อนลงสนามจริง
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 border border-gold/40 text-gold-light font-heading">
+              <span>👥 ผู้เข้าชม:</span>
+              <strong id="siteVisitorCount" class="text-white tabular-nums">--</strong>
+              <span>ครั้ง</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Tabs -->
         <div class="grid grid-cols-2 bg-khaki-bg border-b border-khaki">
           <button type="button" onclick="switchLoginTab('examinee')" id="tabLoginExaminee" class="py-3.5 font-heading font-bold text-sm text-maroon bg-white border-b-2 border-maroon transition">
@@ -225,6 +226,9 @@
         <!-- Examinee Flow: 1. ทดลองทำข้อสอบฟรี -> 2. สมัครสมาชิก -> 3. กรอกรหัสการสอบ & Login -->
         <form id="examineeLoginForm" onsubmit="handleExamineeLogin(event)" class="p-6 sm:p-8 space-y-5 max-w-xl mx-auto">
 
+          <!-- พี่จ่าจ๊อดหน้าแรก -->
+          <div id="mascotLoginBox"></div>
+
           <!-- Step 1 & 2: ปุ่มเด่นชัด -->
           <div class="space-y-3">
             <div class="text-xs font-heading font-bold text-maroon uppercase tracking-wider text-center">
@@ -233,9 +237,8 @@
 
             <!-- 1. ทดลองทำข้อสอบฟรี -->
             <button type="button" id="guestTrialBtn" onclick="startGuestTrialExam()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-gold via-gold to-gold-dark hover:brightness-105 text-maroon-dark font-heading font-extrabold text-base sm:text-lg shadow-lg border-2 border-maroon/20 transition flex items-center justify-center gap-2">
-               <span>✦ 1. ทดลองทำข้อสอบฟรี 30 ข้อ (เหลือสิทธิ์ 2/2 ครั้ง)</span>
+              <span>★ 1. ทดลองทำข้อสอบฟรี 30 ข้อ (เหลือสิทธิ์ 2/2 ครั้ง)</span>
             </button>
-
 
             <!-- 2. สมัครสมาชิก -->
             <button type="button" onclick="openMembershipModal()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-heading font-bold text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-2">
@@ -347,7 +350,7 @@
           <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
             <span class="px-3 py-1.5 rounded-xl bg-black/25 border border-white/15 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              คลังข้อสอบพร้อมใช้งาน: <strong id="dashTotalBadge" class="text-gold-light">50 ข้อ</strong>
+              คลังข้อสอบพร้อมใช้งาน: <strong id="dashTotalBadge" class="text-gold-light">-- ข้อ</strong>
             </span>
             <button onclick="startWrongReviewExam()" class="px-3.5 py-1.5 rounded-xl bg-gold hover:bg-gold-light text-maroon-dark font-heading font-bold transition shadow flex items-center gap-1.5">
               <span>🎯 ทบทวนข้อที่เคยผิด (<span id="dashWrongCount">0</span>)</span>
@@ -358,6 +361,9 @@
           </div>
         </div>
       </div>
+
+      <!-- พี่จ่าจ๊อดหน้าสนามสอบ -->
+      <div id="mascotDashBox"></div>
 
       <!-- Curated Exam Sets Section -->
       <div id="curatedSetsSection" class="bg-white rounded-2xl border-2 border-maroon/20 p-5 shadow-md space-y-3.5 hidden">
@@ -388,10 +394,10 @@
             <div class="bg-maroon text-white px-6 py-4 flex items-center justify-between border-b-2 border-gold">
               <div>
                 <span class="text-xs font-heading uppercase tracking-wider text-gold-light">FULL MOCK SET</span>
-                <h3 class="text-xl font-bold">สอบเสมือนจริง (<span id="fullExamBtnCount">50</span> ข้อ)</h3>
+                <h3 class="text-xl font-bold">สอบเสมือนจริง (<span id="fullExamBtnCount">--</span> ข้อ)</h3>
               </div>
               <div class="w-12 h-12 rounded-xl bg-gold/20 border border-gold/50 flex items-center justify-center text-gold font-heading font-bold text-sm" id="fullExamCircleCount">
-                50
+                --
               </div>
             </div>
             <div class="p-6 space-y-4">
@@ -444,7 +450,6 @@
                     <option value="150">150 ข้อ</option>
                     <option value="all">ทั้งหมดของวิชาที่เลือก</option>
                   </select>
-
                 </div>
                 <div>
                   <label for="practiceTime" class="block text-sm font-bold text-gray-800 mb-1">3. การจับเวลา:</label>
@@ -505,7 +510,7 @@
         <div class="flex items-center gap-3 flex-wrap">
           <span id="examModeBadge" class="px-3 py-1 rounded-lg bg-maroon text-gold-light font-heading text-xs sm:text-sm font-semibold">สอบเสมือนจริง</span>
           <div class="text-sm text-gray-700">
-            ทำแล้ว <strong id="answeredCount" class="text-maroon text-base">0</strong> / <span id="totalExamCount">50</span> ข้อ
+            ทำแล้ว <strong id="answeredCount" class="text-maroon text-base">0</strong> / <span id="totalExamCount">--</span> ข้อ
             <span class="hidden sm:inline text-gray-400 mx-1">|</span>
             <span class="hidden sm:inline">ปักธง: <strong id="flaggedCount" class="text-amber-600">0</strong></span>
             <span id="autoSaveStatus" class="hidden md:inline text-xs text-emerald-700 font-semibold ml-2">✓ บันทึกอัตโนมัติแล้ว</span>
@@ -521,6 +526,9 @@
           </button>
         </div>
       </div>
+
+      <!-- พี่จ่าจ๊อดในห้องสอบ (แถบกะทัดรัด ไม่บังโจทย์) -->
+      <div id="mascotExamBox"></div>
 
       <div id="examSubjectTabs" class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll"></div>
 
@@ -583,6 +591,9 @@
         </button>
       </div>
 
+      <!-- พี่จ่าจ๊อดหน้าสรุปผล -->
+      <div id="mascotResultBox"></div>
+
       <div class="bg-white rounded-2xl border-2 border-maroon/30 shadow-lg overflow-hidden">
         <div class="bg-gradient-to-r from-maroon-dark via-maroon to-maroon-light px-6 py-5 text-white flex flex-wrap items-center justify-between gap-4 border-b-4 border-gold">
           <div>
@@ -606,7 +617,7 @@
           <div class="lg:col-span-4 bg-khaki-bg rounded-2xl p-6 border-2 border-khaki text-center space-y-2">
             <div id="resultPassBadge" class="inline-block px-4 py-1 rounded-full text-sm font-heading font-bold"></div>
             <div class="text-5xl font-heading font-extrabold text-maroon pt-1">
-              <span id="resultScore">0</span><span class="text-2xl text-gray-500 font-semibold">/<span id="resultTotal">50</span></span>
+              <span id="resultScore">0</span><span class="text-2xl text-gray-500 font-semibold">/<span id="resultTotal">--</span></span>
             </div>
             <div class="text-lg font-bold text-gray-800">คิดเป็น <span id="resultPercent" class="text-maroon">0%</span></div>
             <div class="text-xs text-gray-600 pt-1">ใช้เวลาทำข้อสอบ: <strong id="resultTimeUsed">-</strong> | เกณฑ์ผ่าน: <strong>60%</strong></div>
@@ -658,7 +669,7 @@
             <span id="adminTabRecoveryBadge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-extrabold">0</span>
           </button>
           <button onclick="switchAdminTab('bank')" id="adminTabBtnBank" class="px-4 py-2.5 rounded-xl font-heading text-xs sm:text-sm font-semibold bg-khaki-bg text-maroon-dark hover:bg-khaki-card border border-khaki transition">
-            📚 ดูแลคลังข้อสอบ (<span id="adminBankTabCount">50</span>)
+            📚 ดูแลคลังข้อสอบ (<span id="adminBankTabCount">--</span>)
           </button>
         </div>
       </div>
@@ -1075,8 +1086,6 @@
           <label class="block text-sm font-bold text-gray-800 mb-1">รูปภาพประกอบ (ถ้ามี เช่น images/sup_q288.png)</label>
           <input type="text" id="formImage" placeholder="images/sup_q288.png" class="w-full px-3.5 py-2 rounded-xl border border-khaki bg-khaki-bg/30 text-sm" />
         </div>
-
-
         <div class="flex justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeQuestionFormModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 font-heading text-sm font-semibold">ยกเลิก</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-maroon text-white font-heading text-sm font-semibold shadow">บันทึกข้อสอบ</button>
@@ -1376,7 +1385,6 @@
     const STORAGE_KEY_TRIAL_STATE = 'police_nco_guest_trial_state_v1';
     const MAX_GUEST_TRIAL_ATTEMPTS = 2;
 
-
     const MEMBERSHIP_PLANS = {
       PACK_30D: { code: 'PACK_30D', name: 'แพ็กเกจเร่งรัด 30 วัน', price: 199, days: 30 },
       PACK_180D: { code: 'PACK_180D', name: 'ตลอดฤดูกาลสอบ (180 วัน)', price: 390, days: 180 }
@@ -1509,64 +1517,111 @@
     };
     let reviewFilter = 'all';
     let bankShowAll = false;
-const EXAM_TARGET_TIMESTAMP = new Date('2027-01-17T13:30:00+07:00').getTime();
-let examCountdownTimer = null;
 
-function updateExamCountdown() {
-  const daysEl = document.getElementById('cdDays');
-  const hoursEl = document.getElementById('cdHours');
-  const minsEl = document.getElementById('cdMinutes');
-  const secsEl = document.getElementById('cdSeconds');
-  const noteEl = document.getElementById('cdStatusNote');
-  if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+    const EXAM_TARGET_TIMESTAMP = new Date('2027-01-17T13:30:00+07:00').getTime();
+    let examCountdownTimer = null;
 
-  const diffMs = EXAM_TARGET_TIMESTAMP - Date.now();
-  if (diffMs <= 0) {
-    daysEl.textContent = '00';
-    hoursEl.textContent = '00';
-    minsEl.textContent = '00';
-    secsEl.textContent = '00';
-    if (noteEl) noteEl.textContent = 'ถึงกำหนดวันสอบ 17 ม.ค. 70 เวลา 13:30 น. แล้ว — ขอให้โชคดีในการสอบ';
-    if (examCountdownTimer) clearInterval(examCountdownTimer);
-    return;
-  }
+    // ==================== พี่จ่าจ๊อด MASCOT GUIDE ====================
+    const MASCOT_POSES = {
+      greet: 'images/ja_jod_greet.png',
+      point: 'images/ja_jod_point.png',
+      cheer: 'images/ja_jod_cheer.png',
+      warn: 'images/ja_jod_warn.png'
+    };
 
-  const totalSeconds = Math.floor(diffMs / 1000);
-  const days = Math.floor(totalSeconds / 86400);
-  const hours = Math.floor((totalSeconds % 86400) / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+    function renderMascotBubble(containerId, { pose = 'greet', title = 'พี่จ่าจ๊อด', message = '', actionText = '', actionFn = '', compact = false }) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const imgSrc = MASCOT_POSES[pose] || MASCOT_POSES.greet;
+      const imgSize = compact ? 'w-11 h-11 sm:w-12 sm:h-12' : 'w-16 h-16 sm:w-20 sm:h-20';
+      const padCls = compact ? 'p-2.5 gap-2.5' : 'p-3 gap-3';
+      const btnHtml = actionText && actionFn
+        ? `<button type="button" onclick="${actionFn}" class="mt-2 px-3 py-1.5 rounded-lg bg-maroon hover:bg-maroon-light text-white font-heading text-xs font-bold shadow-sm transition">${actionText}</button>`
+        : '';
 
-  daysEl.textContent = String(days).padStart(2, '0');
-  hoursEl.textContent = String(hours).padStart(2, '0');
-  minsEl.textContent = String(minutes).padStart(2, '0');
-  secsEl.textContent = String(seconds).padStart(2, '0');
-}
-
-function startExamCountdown() {
-  updateExamCountdown();
-  if (examCountdownTimer) clearInterval(examCountdownTimer);
-  examCountdownTimer = setInterval(updateExamCountdown, 1000);
-}
-    async function loadAndTrackVisitorCount() {
-  const el = document.getElementById('siteVisitorCount');
-  if (!el) return;
-  try {
-    // กันนับซ้ำเวลาผู้เข้าชมคนเดิมกดรีเฟรชหน้าเว็บในแท็บเดิม
-    const alreadyCounted = sessionStorage.getItem('thaicops_visit_counted') === '1';
-    const method = alreadyCounted ? 'GET' : 'POST';
-    const res = await fetch(`${THAICOPS_API_BASE_URL}/api/visitors`, { method });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && data.ok && typeof data.count === 'number') {
-      el.textContent = data.count.toLocaleString('th-TH');
-      if (!alreadyCounted) sessionStorage.setItem('thaicops_visit_counted', '1');
+      el.innerHTML = `
+        <div class="flex items-end ${padCls} bg-white/95 rounded-2xl border-2 border-gold/60 shadow-sm">
+          <img src="${imgSrc}" alt="${title}"
+               class="${imgSize} object-contain shrink-0 -mb-1"
+               onerror="this.style.display='none'" />
+          <div class="relative bg-khaki-bg/85 border border-khaki rounded-2xl rounded-bl-sm px-3.5 py-2 flex-1 text-left">
+            <div class="text-[11px] font-heading font-extrabold text-maroon">${title}</div>
+            <p class="${compact ? 'text-xs' : 'text-xs sm:text-sm'} text-gray-800 leading-relaxed mt-0.5">${message}</p>
+            ${btnHtml}
+          </div>
+        </div>
+      `;
     }
-  } catch (err) {
-    console.warn('โหลดตัวนับผู้เข้าชมไม่สำเร็จ:', err);
-  }
-}
 
+    function updateLoginMascot(daysLeft) {
+      const msg = typeof daysLeft === 'number' && daysLeft > 0
+        ? `สวัสดีครับน้อง! เหลือเวลาสอบอีก <strong>${daysLeft} วัน</strong> ลองกดทำข้อสอบฟรี 30 ข้อก่อนเลย เดี๋ยวพี่จ่าพาเช็กจุดอ่อนครับ`
+        : 'สวัสดีครับน้อง! กดลองทำข้อสอบฟรี 30 ข้อก่อนได้เลย เดี๋ยวพี่จ่าพาเช็กจุดอ่อนครับ';
+      renderMascotBubble('mascotLoginBox', { pose: 'greet', message: msg });
+    }
+
+    function updateExamCountdown() {
+      const daysEl = document.getElementById('cdDays');
+      const hoursEl = document.getElementById('cdHours');
+      const minsEl = document.getElementById('cdMinutes');
+      const secsEl = document.getElementById('cdSeconds');
+      const noteEl = document.getElementById('cdStatusNote');
+      if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+      const diffMs = EXAM_TARGET_TIMESTAMP - Date.now();
+      if (diffMs <= 0) {
+        daysEl.textContent = '00';
+        hoursEl.textContent = '00';
+        minsEl.textContent = '00';
+        secsEl.textContent = '00';
+        if (noteEl) noteEl.textContent = 'ถึงกำหนดวันสอบ 17 ม.ค. 70 เวลา 13:30 น. แล้ว — ขอให้โชคดีในการสอบ';
+        if (!document.getElementById('mascotLoginBox')?.innerHTML) {
+          updateLoginMascot(0);
+        }
+        if (examCountdownTimer) clearInterval(examCountdownTimer);
+        return;
+      }
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      daysEl.textContent = String(days).padStart(2, '0');
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minsEl.textContent = String(minutes).padStart(2, '0');
+      secsEl.textContent = String(seconds).padStart(2, '0');
+
+      if (!document.getElementById('mascotLoginBox')?.innerHTML) {
+        updateLoginMascot(days);
+      }
+    }
+
+    function startExamCountdown() {
+      updateExamCountdown();
+      if (examCountdownTimer) clearInterval(examCountdownTimer);
+      examCountdownTimer = setInterval(updateExamCountdown, 1000);
+    }
+
+    async function loadAndTrackVisitorCount() {
+      const el = document.getElementById('siteVisitorCount');
+      if (!el) return;
+      try {
+        // กันนับซ้ำเวลาผู้เข้าชมคนเดิมกดรีเฟรชหน้าเว็บในแท็บเดิม
+        const alreadyCounted = sessionStorage.getItem('thaicops_visit_counted') === '1';
+        const method = alreadyCounted ? 'GET' : 'POST';
+        const res = await fetch(`${THAICOPS_API_BASE_URL}/api/visitors`, { method });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && typeof data.count === 'number') {
+          el.textContent = data.count.toLocaleString('th-TH');
+          if (!alreadyCounted) sessionStorage.setItem('thaicops_visit_counted', '1');
+        }
+      } catch (err) {
+        console.warn('โหลดตัวนับผู้เข้าชมไม่สำเร็จ:', err);
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
       startExamCountdown();
@@ -1757,7 +1812,7 @@ function startExamCountdown() {
       if (queueCount) queueCount.textContent = pendingRec;
     }
 
-       function loadSessionFromStorage() {
+    function loadSessionFromStorage() {
       try {
         // อ่านสิทธิ์ Admin จาก sessionStorage (หายทันทีเมื่อปิดแท็บ)
         const adminRaw = sessionStorage.getItem(STORAGE_KEY_SESSION);
@@ -1792,7 +1847,6 @@ function startExamCountdown() {
         localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sessionObj));
       }
     }
-
 
     // Membership & Payment Flow
     function openMembershipModal() {
@@ -1831,7 +1885,7 @@ function startExamCountdown() {
       reader.readAsDataURL(file);
     }
 
-        async function submitMembershipPayment(e) {
+    async function submitMembershipPayment(e) {
       e.preventDefault();
       const planCode = document.querySelector('input[name="memberPlan"]:checked')?.value || 'PACK_30D';
       const plan = MEMBERSHIP_PLANS[planCode] || MEMBERSHIP_PLANS.PACK_30D;
@@ -1912,7 +1966,6 @@ function startExamCountdown() {
       );
     }
 
-
     function renderPaymentOrdersList() {
       const container = document.getElementById('paymentOrdersContainer');
       if (!container) return;
@@ -1973,7 +2026,7 @@ function startExamCountdown() {
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
-            async function approvePaymentOrder(orderId) {
+    async function approvePaymentOrder(orderId) {
       const order = paymentOrders.find(o => o.id === orderId);
       if (!order) return;
       const newCode = createUniqueExamCode();
@@ -2062,7 +2115,6 @@ function startExamCountdown() {
       showToast(`คัดลอกข้อความแจ้งรหัส ${o.assignedExamCode} (พร้อมคำแนะนำรีเฟรชหน้าเว็บ) แล้ว`, 'info');
     }
 
-
     // Login & Session
     function switchLoginTab(role) {
       const exForm = document.getElementById('examineeLoginForm');
@@ -2135,7 +2187,7 @@ function startExamCountdown() {
       }
     }
 
-        function getGuestTrialState() {
+    function getGuestTrialState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_TRIAL_STATE) || 'null');
         if (raw && typeof raw.count === 'number') {
@@ -2164,7 +2216,7 @@ function startExamCountdown() {
       const state = getGuestTrialState();
       const remaining = Math.max(0, MAX_GUEST_TRIAL_ATTEMPTS - state.count);
       if (remaining > 0) {
-        btn.innerHTML = `<span>✦ 1. ทดลองทำข้อสอบฟรี 30 ข้อ (เหลือสิทธิ์ ${remaining}/${MAX_GUEST_TRIAL_ATTEMPTS} ครั้ง)</span>`;
+        btn.innerHTML = `<span>★ 1. ทดลองทำข้อสอบฟรี 30 ข้อ (เหลือสิทธิ์ ${remaining}/${MAX_GUEST_TRIAL_ATTEMPTS} ครั้ง)</span>`;
       } else {
         btn.innerHTML = `<span>🔒 ใช้สิทธิ์ทดลองฟรีครบ 2 ครั้งแล้ว • กดเพื่อสมัครสมาชิก</span>`;
       }
@@ -2239,7 +2291,6 @@ function startExamCountdown() {
       });
     }
 
-
     function exitResultView() {
       if (isGuestTrialSession) {
         isGuestTrialSession = false;
@@ -2266,7 +2317,7 @@ function startExamCountdown() {
       headerControls.classList.add('flex');
       document.getElementById('headerUserName').textContent = currentSession.name;
 
-            if (currentSession.role === 'admin') {
+      if (currentSession.role === 'admin') {
         if (!currentSession.token) {
           saveSessionToStorage(null);
           headerControls.classList.add('hidden');
@@ -2279,9 +2330,7 @@ function startExamCountdown() {
         profileBar.classList.add('hidden');
         switchView('admin');
         switchAdminTab('payments');
-      }
-
-        else {
+      } else {
         document.getElementById('headerUserRole').textContent = `รหัสสอบ: ${currentSession.examCode}`;
         adminNavBtn.classList.add('hidden');
         renderExamineeProfileBar();
@@ -2630,6 +2679,11 @@ function startExamCountdown() {
       };
       document.getElementById('examModeBadge').textContent = currentExam.title;
       document.getElementById('totalExamCount').textContent = currentExam.questions.length;
+      renderMascotBubble('mascotExamBox', {
+        pose: 'point',
+        compact: true,
+        message: 'กลับมาลุยต่อจากข้อเดิมครับน้อง! ค่อยๆ เช็กทีละข้อแล้วอย่าลืมดูเวลาด้วยนะ'
+      });
       renderSubjectJumpTabs(); renderAnswerSheet(); renderCurrentQuestion(); updateExamCounters(); startTimer();
       switchView('exam');
     }
@@ -2714,6 +2768,17 @@ function startExamCountdown() {
     // Dashboard & Curated Sets
     function renderDashboard() {
       updateCountsUI(); renderWrongSummaryUI(); renderDashboardSets();
+
+      const wrongTotal = questionsBank.filter(q => new Set(getWrongQuestionIds()).has(q.id)).length;
+      renderMascotBubble('mascotDashBox', {
+        pose: wrongTotal > 0 ? 'point' : 'cheer',
+        message: wrongTotal > 0
+          ? `น้องมีข้อที่เคยตอบผิดอยู่ <strong>${wrongTotal} ข้อ</strong> แวะทบทวนก่อนลงสนามใหญ่ จะได้ไม่พลาดซ้ำครับ!`
+          : 'พร้อมลุยแล้วครับน้อง! เลือกทำชุดเสมือนจริงหรือฝึกเจาะทีละวิชาได้เลย',
+        actionText: wrongTotal > 0 ? `ทบทวนข้อที่ผิด (${wrongTotal})` : '',
+        actionFn: wrongTotal > 0 ? 'startWrongReviewExam()' : ''
+      });
+
       const statsGrid = document.getElementById('subjectStatsGrid');
       const practiceBox = document.getElementById('practiceSubjectCheckboxes');
       statsGrid.innerHTML = ''; practiceBox.innerHTML = '';
@@ -2866,6 +2931,7 @@ function startExamCountdown() {
       const allChecked = Array.from(boxes).every(b => b.checked);
       boxes.forEach(b => b.checked = !allChecked);
     }
+
     function getExamHistoryList() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
@@ -2903,7 +2969,7 @@ function startExamCountdown() {
       });
     }
 
-        function renderHistory() {
+    function renderHistory() {
       const section = document.getElementById('historySection');
       const list = document.getElementById('historyList');
       const history = getExamHistoryList();
@@ -2943,7 +3009,6 @@ function startExamCountdown() {
       }).join('');
     }
 
-
     function clearExamHistory() { localStorage.removeItem(STORAGE_KEY_HISTORY); renderHistory(); }
 
     function shuffleArray(arr) {
@@ -2968,7 +3033,7 @@ function startExamCountdown() {
       launchExam({ mode: 'full', title: `สอบเสมือนจริง (${selected.length} ข้อ / ${plan.durationMinutes} นาที)`, questions: selected, durationMinutes: plan.durationMinutes, instantFeedback: false });
     }
 
-        function startCustomPractice() {
+    function startCustomPractice() {
       const checkedBoxes = Array.from(document.querySelectorAll('input[name="practiceSubj"]:checked'));
       if (!checkedBoxes.length) { showAlertModal('ยังไม่ได้เลือกหมวดวิชา', 'กรุณาเลือกอย่างน้อย 1 หมวดวิชา'); return; }
       const selectedSubjects = checkedBoxes.map(b => b.value);
@@ -3002,7 +3067,6 @@ function startExamCountdown() {
       launchExam({ mode: 'practice', title: titleText, questions: pool, durationMinutes: timeMinutes, instantFeedback });
     }
 
-
     function startWrongReviewExam() {
       const wrongSet = new Set(getWrongQuestionIds());
       const pool = shuffleArray(questionsBank.filter(q => wrongSet.has(q.id)));
@@ -3022,6 +3086,11 @@ function startExamCountdown() {
       document.getElementById('examModeBadge').textContent = config.title;
       document.getElementById('totalExamCount').textContent = config.questions.length;
       saveExamProgressToStorage();
+      renderMascotBubble('mascotExamBox', {
+        pose: 'cheer',
+        compact: true,
+        message: 'ตั้งสติ อ่านโจทย์ให้ครบ แล้วลุยทีละข้อครับน้อง ปักธงข้อที่ยังไม่มั่นใจไว้กลับมาดูทีหลังได้นะ'
+      });
       renderSubjectJumpTabs(); renderAnswerSheet(); renderCurrentQuestion(); updateExamCounters(); startTimer();
       switchView('exam');
     }
@@ -3046,8 +3115,24 @@ function startExamCountdown() {
         currentExam.timeLeftSeconds--;
         updateTimerUI();
         if (currentExam.timeLeftSeconds % 10 === 0) saveExamProgressToStorage();
-        if (currentExam.timeLeftSeconds === 15 * 60 && !currentExam.warned15) { currentExam.warned15 = true; showToast('⏰ เหลือเวลาทำข้อสอบอีก 15 นาทีสุดท้าย!', 'warning'); }
-        if (currentExam.timeLeftSeconds === 5 * 60 && !currentExam.warned5) { currentExam.warned5 = true; showToast('⚠️ เหลือเวลาทำข้อสอบอีก 5 นาทีสุดท้าย!', 'error'); }
+        if (currentExam.timeLeftSeconds === 15 * 60 && !currentExam.warned15) {
+          currentExam.warned15 = true;
+          showToast('⏰ เหลือเวลาทำข้อสอบอีก 15 นาทีสุดท้าย!', 'warning');
+          renderMascotBubble('mascotExamBox', {
+            pose: 'point',
+            compact: true,
+            message: 'เหลือ 15 นาทีสุดท้ายแล้วครับ! รีบเช็กข้อที่ปักธงและข้อที่ยังไม่ได้ตอบเลย'
+          });
+        }
+        if (currentExam.timeLeftSeconds === 5 * 60 && !currentExam.warned5) {
+          currentExam.warned5 = true;
+          showToast('⚠️ เหลือเวลาทำข้อสอบอีก 5 นาทีสุดท้าย!', 'error');
+          renderMascotBubble('mascotExamBox', {
+            pose: 'warn',
+            compact: true,
+            message: '5 นาทีสุดท้ายแล้ว! ทบทวนคำตอบด่วนๆ แล้วกดส่งข้อสอบให้ทันเวลานะครับ'
+          });
+        }
         if (currentExam.timeLeftSeconds <= 0) { stopTimer(); finishAndGradeExam(); }
       }, 1000);
     }
@@ -3082,12 +3167,11 @@ function startExamCountdown() {
       document.getElementById('qSubjectBadge').textContent = q.subject;
       document.getElementById('qText').textContent = q.question;
       const imgBox = document.getElementById('qImageBox');
-        if (imgBox) {
-  imgBox.innerHTML = q.image
-    ? `<img src="${q.image}" alt="ภาพประกอบโจทย์" loading="lazy" class="my-3 max-h-72 mx-auto rounded-xl object-contain border border-khaki bg-white" />`
-    : '';
-}
-
+      if (imgBox) {
+        imgBox.innerHTML = q.image
+          ? `<img src="${q.image}" alt="ภาพประกอบโจทย์" loading="lazy" class="my-3 max-h-72 mx-auto rounded-xl object-contain border border-khaki bg-white" />`
+          : '';
+      }
 
       const isFlagged = currentExam.flagged.has(idx);
       const flagBtn = document.getElementById('flagBtn');
@@ -3190,7 +3274,7 @@ function startExamCountdown() {
       showConfirmModal('ยืนยันการส่งข้อสอบ', `ทำไปแล้ว ${answered} จาก ${total} ข้อ ยืนยันการส่งเพื่อตรวจคะแนนหรือไม่?`, finishAndGradeExam);
     }
 
-        function finishAndGradeExam() {
+    function finishAndGradeExam() {
       stopTimer(); clearExamProgressFromStorage();
       const total = currentExam.questions.length;
       let correctCount = 0;
@@ -3295,9 +3379,28 @@ function startExamCountdown() {
       document.getElementById('rfAllCount').textContent = total;
       document.getElementById('rfWrongCount').textContent = total - correctCount;
       document.getElementById('rfFlagCount').textContent = currentExam.flagged.size;
+
+      if (isGuestTrialSession) {
+        renderMascotBubble('mascotResultBox', {
+          pose: 'point',
+          message: `เยี่ยมเลยครับน้อง! ได้ <strong>${correctCount}/${total} (${percent}%)</strong> — สมัครสมาชิกเพื่อปลดล็อกคลังข้อสอบเต็มระบบ พร้อมบันทึกประวัติและทบทวนข้อที่เคยผิดได้ไม่จำกัดครับ`,
+          actionText: 'สมัครสมาชิก / รับรหัสสอบ',
+          actionFn: 'openMembershipModal()'
+        });
+      } else if (passed) {
+        renderMascotBubble('mascotResultBox', {
+          pose: 'cheer',
+          message: `สุดยอดมากครับน้อง! ได้ <strong>${correctCount}/${total} (${percent}%)</strong> ผ่านเป้า 60% แล้ว รักษามาตรฐานนี้ไว้และเก็บจุดที่ยังพลาดเพิ่มนะ`
+        });
+      } else {
+        renderMascotBubble('mascotResultBox', {
+          pose: 'warn',
+          message: `ไม่เป็นไรครับ! รอบนี้ได้ <strong>${correctCount}/${total} (${percent}%)</strong> ลองกดดูเฉพาะข้อที่ตอบผิดด้านล่าง แล้วซ้อมซ้ำรอบหน้าคะแนนพุ่งแน่นอนครับ`
+        });
+      }
+
       reviewFilter = 'all'; renderReviewList(); switchView('result');
     }
-
 
     function exportExamReportJSON() {
       if (!lastResultSnapshot) return;
@@ -3332,7 +3435,6 @@ function startExamCountdown() {
           <div class="flex items-center justify-between gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-maroon text-white font-heading font-bold text-xs">ข้อ ${idx + 1} • ${q.subject}</span><span class="px-2.5 py-0.5 rounded-lg ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'} text-xs font-heading font-bold">${isCorrect ? '✓ ตอบถูก' : '✗ ผิด/ไม่ได้ตอบ'}</span></div>
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
           ${q.image ? `<div class="my-2"><img src="${q.image}" alt="ภาพประกอบ" loading="lazy" class="max-h-56 rounded-xl border border-khaki bg-white object-contain" /></div>` : ''}
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oIdx) => `<div class="p-2.5 rounded-xl border text-sm ${oIdx === q.answer ? 'bg-emerald-100/80 border-emerald-500 text-emerald-950 font-bold' : (oIdx === userAns ? 'bg-red-100/80 border-red-400 text-red-950' : 'bg-white border-gray-200')}">${oIdx + 1}. ${opt}</div>`).join('')}</div>
           <div class="bg-khaki-bg/90 rounded-xl p-3.5 border border-khaki text-sm text-gray-800"><strong class="text-maroon font-heading">คำอธิบายเฉลย:</strong> ${q.explanation || ''}</div>
         `;
@@ -3384,7 +3486,6 @@ function startExamCountdown() {
           </div>
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
           ${q.image ? `<div class="my-2"><img src="${q.image}" alt="ภาพประกอบ" loading="lazy" class="max-h-56 rounded-xl border border-khaki bg-white object-contain" /></div>` : ''}
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm">${q.options.map((opt, idx) => `<div class="px-3 py-1.5 rounded-lg border ${idx === q.answer ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-gray-50 border-gray-200'}">${idx + 1}. ${opt} ${idx === q.answer ? '✓' : ''}</div>`).join('')}</div>
           ${q.explanation ? `<div class="text-xs sm:text-sm text-gray-600 bg-khaki-bg/60 p-2.5 rounded-xl border border-khaki/60"><strong>เฉลย:</strong> ${q.explanation}</div>` : ''}
         </div>
@@ -3412,9 +3513,9 @@ function startExamCountdown() {
 
     function closeQuestionFormModal() { const modal = document.getElementById('questionFormModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
 
-        function saveQuestionForm(e) {
+    function saveQuestionForm(e) {
       e.preventDefault();
-      const id = document.getElementById('editQId').value; // <--- เพิ่มบรรทัดนี้กลับเข้าไปครับ
+      const id = document.getElementById('editQId').value;
       const imgVal = document.getElementById('formImage').value.trim();
       const newObj = {
         id: id || 'custom_' + Date.now(), isTrial: false,
@@ -3430,7 +3531,6 @@ function startExamCountdown() {
       else questionsBank.unshift(newObj);
       saveQuestionsToStorage(); closeQuestionFormModal(); renderQuestionBank(); showToast('บันทึกคลังข้อสอบเรียบร้อยแล้ว', 'success');
     }
-
 
     function deleteQuestion(id) {
       showConfirmModal('ยืนยันการลบข้อสอบ', 'ต้องการลบข้อสอบข้อนี้ใช่หรือไม่?', () => {
@@ -3487,7 +3587,6 @@ function startExamCountdown() {
       const rawSubj = (rawItem.subject || '').toString().trim();
       const subj = validSubjects.includes(rawSubj) ? rawSubj : validSubjects[0];
       const image = (rawItem.image || rawItem.imageUrl || rawItem.img || '').toString().trim();
-
 
       return {
         id: rawItem.id || rawItem.question_id || `json_${Date.now()}_${index}`,

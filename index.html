@@ -142,6 +142,38 @@
     </div>
   </div>
 
+  <!-- Guest Trial Teaser / Blur Gate Modal (หลังจากตอบครบ 10 ข้อ) -->
+  <div id="guestTeaserGateModal" class="fixed inset-0 bg-black/55 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border-2 border-gold shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-maroon-dark via-maroon to-maroon-light px-5 py-4 border-b-2 border-gold flex items-center gap-3">
+        <img src="images/ja_jod_point.png" alt="พี่จ่าจ๊อดชวนปลดล็อก" class="w-16 h-16 object-contain shrink-0 -mb-2" onerror="this.style.display='none'" />
+        <div class="text-white">
+          <div class="text-[11px] font-heading uppercase tracking-wider text-gold-light">★ พี่จ่าจ๊อดชวนปลดล็อก</div>
+          <h3 class="font-heading font-bold text-lg leading-snug">เยี่ยมมากครับ! ทำครบ 10 ข้อแรกแล้ว</h3>
+        </div>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <p class="text-sm sm:text-base text-gray-700 leading-relaxed">
+          สมัครสมาชิกเพื่อปลดล็อก <strong>คลังข้อสอบเต็มระบบ 6 วิชา</strong> พร้อมวิเคราะห์จุดอ่อนรายหัวข้อย่อย (topic), บันทึกประวัติ และทบทวนข้อที่เคยผิดได้ไม่จำกัดครับ
+        </p>
+        <div class="flex flex-col gap-2.5">
+          <button type="button" onclick="closeGuestTeaserGate(); openMembershipModal();" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold via-yellow-400 to-gold-dark hover:brightness-105 text-maroon-dark font-heading font-extrabold text-sm sm:text-base shadow">
+            ★ สมัครสมาชิก / รับรหัสสอบทันที
+          </button>
+          <button type="button" onclick="openLineOAChat('สวัสดีครับ สนใจสมัครสมาชิกปลดล็อกคลังข้อสอบนายสิบตำรวจครับ')" class="w-full py-2.5 rounded-xl bg-line hover:bg-line-dark text-white font-heading font-bold text-sm shadow-sm flex items-center justify-center gap-2">
+            <span>ทัก LINE OA (<span class="lineOaHandleText">@462zzqhd</span>)</span>
+          </button>
+          <button type="button" onclick="closeGuestTeaserGate()" class="w-full py-2.5 rounded-xl bg-khaki-bg hover:bg-khaki-card text-maroon-dark border border-khaki font-heading font-semibold text-sm transition">
+            ข้ามและทำข้อสอบต่อ → (ไม่เสียสิทธิ์เพิ่ม)
+          </button>
+        </div>
+        <p class="text-[11px] text-center text-gray-500">
+          ออกระหว่างทางแล้วกลับมาทำต่อได้เสมอ ระบบจะหักสิทธิ์เมื่อกดส่งข้อสอบเท่านั้นครับ
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
@@ -638,12 +670,26 @@
           </div>
         </div>
 
-        <div id="resultTopicSection" class="hidden px-6 pb-6 pt-4 border-t border-khaki/70 bg-khaki-bg/35 space-y-3">
+        <div id="resultTopicSection" class="hidden relative px-6 pb-6 pt-4 border-t border-khaki/70 bg-khaki-bg/35 space-y-3 overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-heading font-bold text-maroon text-sm sm:text-base">เจาะลึกหัวข้อย่อย (topic) เรียงจากจุดที่ควรทบทวนก่อน</h3>
             <span class="text-xs text-gray-600">เน้นสีแดงสำหรับหัวข้อที่ต่ำกว่า 60%</span>
           </div>
-          <div id="resultTopicBars" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          <div id="resultTopicBars" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 transition"></div>
+          <div id="resultTopicBlurGate" class="hidden absolute inset-0 bg-white/75 backdrop-blur-sm flex items-center justify-center p-4 z-10">
+            <div class="bg-white/95 rounded-2xl border-2 border-gold shadow-xl p-4 sm:p-5 max-w-lg w-full flex flex-col sm:flex-row items-center gap-3.5 text-center sm:text-left">
+              <img src="images/ja_jod_point.png" alt="พี่จ่าจ๊อด" class="w-16 h-16 object-contain shrink-0" onerror="this.style.display='none'" />
+              <div class="flex-1 space-y-2">
+                <div class="text-xs sm:text-sm font-heading font-bold text-maroon">ปลดล็อกผลวิเคราะห์จุดอ่อนรายหัวข้อย่อย (topic)</div>
+                <p class="text-xs text-gray-600">สมัครสมาชิกเพื่อดูกราฟจุดอ่อนครบทุกวิชา หรือกดข้ามเพื่อเปิดดูชั่วคราว</p>
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-0.5">
+                  <button type="button" onclick="openMembershipModal()" class="px-3 py-1.5 rounded-lg bg-maroon hover:bg-maroon-light text-white font-heading text-xs font-bold shadow-sm">สมัครสมาชิก</button>
+                  <button type="button" onclick="openLineOAChat('สวัสดีครับ สนใจปลดล็อกวิเคราะห์จุดอ่อนรายหัวข้อครับ')" class="px-3 py-1.5 rounded-lg bg-line hover:bg-line-dark text-white font-heading text-xs font-bold shadow-sm">LINE <span class="lineOaHandleText">@462zzqhd</span></button>
+                  <button type="button" onclick="unlockGuestResultPreview()" class="px-3 py-1.5 rounded-lg bg-khaki-bg hover:bg-khaki-card text-maroon-dark border border-khaki font-heading text-xs font-semibold">ข้าม / ดูชั่วคราว</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1417,6 +1463,8 @@
     const STORAGE_KEY_ADMIN_CFG = 'police_nco_admin_cfg_v1';
     const STORAGE_KEY_TRIAL_STATE = 'police_nco_guest_trial_state_v1';
     const MAX_GUEST_TRIAL_ATTEMPTS = 2;
+    const STORAGE_KEY_GUEST_PROGRESS = 'police_nco_guest_trial_progress_v1';
+    let guestResultUnlocked = false;
 
     const MEMBERSHIP_PLANS = {
       PACK_30D: { code: 'PACK_30D', name: 'แพ็กเกจเร่งรัด 30 วัน', price: 199, days: 30 },
@@ -2357,19 +2405,128 @@
       updateGuestTrialButtonUI();
     }
 
+    function getSavedGuestTrialProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_GUEST_PROGRESS);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveGuestTrialProgress() {
+      if (!isGuestTrialSession || !currentExam.questions.length) return;
+      try {
+        localStorage.setItem(STORAGE_KEY_GUEST_PROGRESS, JSON.stringify({
+          mode: 'trial',
+          title: currentExam.title,
+          questions: currentExam.questions,
+          userAnswers: currentExam.userAnswers,
+          flagged: Array.from(currentExam.flagged),
+          currentIndex: currentExam.currentIndex,
+          timeLeftSeconds: currentExam.timeLeftSeconds,
+          totalDurationSeconds: currentExam.totalDurationSeconds,
+          instantFeedback: currentExam.instantFeedback,
+          attemptNumber: currentExam.attemptNumber || 1,
+          teaserShown: Boolean(currentExam.teaserShown),
+          warned15: Boolean(currentExam.warned15),
+          warned5: Boolean(currentExam.warned5)
+        }));
+      } catch (e) {}
+      updateGuestTrialButtonUI();
+    }
+
+    function clearGuestTrialProgress() {
+      localStorage.removeItem(STORAGE_KEY_GUEST_PROGRESS);
+      updateGuestTrialButtonUI();
+    }
+
+    function openGuestTeaserGate() {
+      const modal = document.getElementById('guestTeaserGateModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuestTeaserGate() {
+      const modal = document.getElementById('guestTeaserGateModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function unlockGuestResultPreview() {
+      guestResultUnlocked = true;
+      const topicBars = document.getElementById('resultTopicBars');
+      const topicGate = document.getElementById('resultTopicBlurGate');
+      if (topicBars) topicBars.classList.remove('blur-sm', 'select-none', 'pointer-events-none');
+      if (topicGate) topicGate.classList.add('hidden');
+      renderReviewList();
+    }
+
     function updateGuestTrialButtonUI() {
       const btn = document.getElementById('guestTrialBtn');
       if (!btn) return;
+      const saved = getSavedGuestTrialProgress();
+      if (saved) {
+        const answered = Object.keys(saved.userAnswers || {}).length;
+        const roundNo = saved.attemptNumber || 1;
+        btn.innerHTML = `<span>▶ ทำข้อสอบทดลองรอบที่ ${roundNo}/2 ต่อ (ตอบแล้ว ${answered}/${saved.questions.length} ข้อ • ไม่เสียสิทธิ์เพิ่ม)</span>`;
+        return;
+      }
       const state = getGuestTrialState();
       const remaining = Math.max(0, MAX_GUEST_TRIAL_ATTEMPTS - state.count);
       if (remaining > 0) {
-        btn.innerHTML = `<span>★ 1. ทดลองทำข้อสอบฟรี 30 ข้อ (เหลือสิทธิ์ ${remaining}/${MAX_GUEST_TRIAL_ATTEMPTS} ครั้ง)</span>`;
+        const nextRound = state.count + 1;
+        const modeHint = nextRound === 1 ? 'เฉลยทีละข้อ • ไม่จับเวลา' : 'จับเวลา 36 นาที • สอบจริง';
+        btn.innerHTML = `<span>★ 1. ทดลองทำข้อสอบฟรี รอบที่ ${nextRound}/${MAX_GUEST_TRIAL_ATTEMPTS} (${modeHint})</span>`;
       } else {
         btn.innerHTML = `<span>🔒 ใช้สิทธิ์ทดลองฟรีครบ 2 ครั้งแล้ว • กดเพื่อสมัครสมาชิก</span>`;
       }
     }
 
     function startGuestTrialExam() {
+      // 1) หากมีข้อสอบทดลองค้างอยู่ ให้เข้าทำต่อได้ทันทีโดยไม่เสียสิทธิ์เพิ่ม
+      const saved = getSavedGuestTrialProgress();
+      if (saved) {
+        isGuestTrialSession = true;
+        guestResultUnlocked = false;
+        const roundNo = saved.attemptNumber || 1;
+        document.getElementById('authenticatedHeaderControls').classList.remove('hidden');
+        document.getElementById('authenticatedHeaderControls').classList.add('flex');
+        document.getElementById('navAdminBtn').classList.add('hidden');
+        document.getElementById('headerUserName').textContent = `ผู้ทดลองทำข้อสอบ (รอบที่ ${roundNo}/${MAX_GUEST_TRIAL_ATTEMPTS})`;
+        document.getElementById('headerUserRole').textContent = roundNo === 1 ? 'เฉลยทีละข้อ • ไม่จับเวลา' : 'จับเวลาสอบจริง';
+
+        currentExam = {
+          mode: 'trial',
+          title: saved.title || `ทดลองทำข้อสอบฟรี รอบที่ ${roundNo}/${MAX_GUEST_TRIAL_ATTEMPTS}`,
+          questions: saved.questions,
+          userAnswers: saved.userAnswers || {},
+          flagged: new Set(saved.flagged || []),
+          currentIndex: Math.min(saved.currentIndex || 0, saved.questions.length - 1),
+          timeLeftSeconds: saved.timeLeftSeconds || 0,
+          totalDurationSeconds: saved.totalDurationSeconds || 0,
+          timerInterval: null,
+          instantFeedback: Boolean(saved.instantFeedback),
+          lastConfig: null,
+          attemptNumber: roundNo,
+          teaserShown: Boolean(saved.teaserShown),
+          warned15: Boolean(saved.warned15),
+          warned5: Boolean(saved.warned5)
+        };
+        document.getElementById('examModeBadge').textContent = currentExam.title;
+        document.getElementById('totalExamCount').textContent = currentExam.questions.length;
+        renderSubjectJumpTabs(); renderAnswerSheet(); renderCurrentQuestion(); updateExamCounters(); startTimer(); switchView('exam');
+        renderMascotBubble('mascotExamBox', {
+          pose: 'greet',
+          compact: true,
+          message: `กลับมาทำต่อรอบที่ <strong>${roundNo}/2</strong> แล้วครับน้อง! สิทธิ์จะหักก็ต่อเมื่อกดส่งข้อสอบเท่านั้นครับ`
+        });
+        return;
+      }
+
       const state = getGuestTrialState();
       if (state.count >= MAX_GUEST_TRIAL_ATTEMPTS) {
         showConfirmModal(
@@ -2390,7 +2547,7 @@
       const selected = [];
       const selectedIds = new Set();
 
-      // 1) สุ่มเฉลี่ยจากทั้ง 5 หมวดวิชา หมวดละ 6 ข้อ โดยเลือกข้อที่ยังไม่เคยออกก่อน
+      // 1) สุ่มเฉลี่ยจากทั้ง 6 หมวดวิชา โดยเลือกข้อที่ยังไม่เคยออกก่อน
       const perSubject = Math.floor(targetCount / SUBJECT_CONFIG.length);
       SUBJECT_CONFIG.forEach(subj => {
         const subjPool = questionsBank.filter(q => q.subject === subj.name);
@@ -2416,33 +2573,49 @@
       }
 
       const finalPool = shuffleArray(selected);
-
-      // บันทึกการใช้สิทธิ์และจดจำ ID ข้อสอบที่ใช้ไปแล้ว
-      state.count += 1;
-      state.usedIds = [...new Set([...state.usedIds, ...finalPool.map(q => q.id)])];
-      saveGuestTrialState(state);
+      const attemptNumber = state.count + 1;
+      const isFirstAttempt = attemptNumber === 1;
+      // รอบที่ 1: เฉลยข้อต่อข้อ & ไม่จับเวลา | รอบที่ 2: สอบจริง & จับเวลา 1.2 นาที/ข้อ (30 ข้อ = 36 นาที)
+      const durationMinutes = isFirstAttempt ? 0 : Math.ceil(finalPool.length * 1.2);
+      const instantFeedback = isFirstAttempt;
 
       isGuestTrialSession = true;
+      guestResultUnlocked = false;
       document.getElementById('authenticatedHeaderControls').classList.remove('hidden');
       document.getElementById('authenticatedHeaderControls').classList.add('flex');
       document.getElementById('navAdminBtn').classList.add('hidden');
-      document.getElementById('headerUserName').textContent = `ผู้ทดลองทำข้อสอบ (รอบที่ ${state.count}/${MAX_GUEST_TRIAL_ATTEMPTS})`;
-      document.getElementById('headerUserRole').textContent = `ชุดสุ่ม ${finalPool.length} ข้อ`;
+      document.getElementById('headerUserName').textContent = `ผู้ทดลองทำข้อสอบ (รอบที่ ${attemptNumber}/${MAX_GUEST_TRIAL_ATTEMPTS})`;
+      document.getElementById('headerUserRole').textContent = isFirstAttempt
+        ? `ชุดสุ่ม ${finalPool.length} ข้อ • เฉลยทันที ไม่จับเวลา`
+        : `ชุดสุ่ม ${finalPool.length} ข้อ • จับเวลา ${durationMinutes} นาที`;
 
       launchExam({
         mode: 'trial',
-        title: `ทดลองทำข้อสอบฟรี รอบที่ ${state.count}/${MAX_GUEST_TRIAL_ATTEMPTS} (${finalPool.length} ข้อ)`,
+        title: `ทดลองทำข้อสอบฟรี รอบที่ ${attemptNumber}/${MAX_GUEST_TRIAL_ATTEMPTS} (${finalPool.length} ข้อ${isFirstAttempt ? ' • ไม่จับเวลา' : ` • จับเวลา ${durationMinutes} นาที`})`,
         questions: finalPool,
-        durationMinutes: 35,
-        instantFeedback: true
+        durationMinutes,
+        instantFeedback
+      });
+      currentExam.attemptNumber = attemptNumber;
+      currentExam.teaserShown = false;
+      saveGuestTrialProgress();
+      renderMascotBubble('mascotExamBox', {
+        pose: 'greet',
+        compact: true,
+        message: isFirstAttempt
+          ? 'รอบแรกซ้อมสบายๆ ครับ <strong>ไม่จับเวลา + เฉลยทีละข้อ</strong> ออกแล้วเข้าใหม่มาทำต่อได้ ไม่เสียสิทธิ์ครับ'
+          : `รอบที่ 2 จำลองสอบจริง <strong>จับเวลา ${durationMinutes} นาที</strong> ตั้งใจทำนะครับ สิทธิ์จะหักเมื่อกดส่งข้อสอบครับ`
       });
     }
 
     function exitResultView() {
       if (isGuestTrialSession) {
+        stopTimer();
         isGuestTrialSession = false;
+        guestResultUnlocked = false;
         document.getElementById('authenticatedHeaderControls').classList.add('hidden');
         document.getElementById('authenticatedHeaderControls').classList.remove('flex');
+        updateGuestTrialButtonUI();
         switchView('login');
       } else {
         navigateTo('dashboard');
@@ -2777,7 +2950,8 @@
     }
 
     function saveExamProgressToStorage() {
-      if (isGuestTrialSession || !currentExam.questions.length) return;
+      if (isGuestTrialSession) { saveGuestTrialProgress(); return; }
+      if (!currentExam.questions.length) return;
       try {
         localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify({
           mode: currentExam.mode, title: currentExam.title, questions: currentExam.questions,
@@ -3378,7 +3552,18 @@
       highlightActiveSheetItem();
     }
 
-    function selectOption(optIdx) { currentExam.userAnswers[currentExam.currentIndex] = optIdx; saveExamProgressToStorage(); updateExamCounters(); updateAnswerSheetItem(currentExam.currentIndex); renderCurrentQuestion(); }
+    function selectOption(optIdx) {
+      currentExam.userAnswers[currentExam.currentIndex] = optIdx;
+      saveExamProgressToStorage();
+      updateExamCounters();
+      updateAnswerSheetItem(currentExam.currentIndex);
+      renderCurrentQuestion();
+      if (isGuestTrialSession && !currentExam.teaserShown && Object.keys(currentExam.userAnswers).length >= 10) {
+        currentExam.teaserShown = true;
+        saveGuestTrialProgress();
+        setTimeout(() => openGuestTeaserGate(), 350);
+      }
+    }
     function toggleFlagCurrent() { const idx = currentExam.currentIndex; if (currentExam.flagged.has(idx)) currentExam.flagged.delete(idx); else currentExam.flagged.add(idx); saveExamProgressToStorage(); updateExamCounters(); updateAnswerSheetItem(idx); renderCurrentQuestion(); }
     function prevQuestion() { if (currentExam.currentIndex > 0) { currentExam.currentIndex--; saveExamProgressToStorage(); renderCurrentQuestion(); } }
     function nextQuestion() { if (currentExam.currentIndex < currentExam.questions.length - 1) { currentExam.currentIndex++; saveExamProgressToStorage(); renderCurrentQuestion(); } }
@@ -3468,7 +3653,16 @@
         }
       });
 
-      if (!isGuestTrialSession) saveWrongQuestionIds([...wrongIdsSet]);
+      if (!isGuestTrialSession) {
+        saveWrongQuestionIds([...wrongIdsSet]);
+      } else {
+        const tState = getGuestTrialState();
+        tState.count = Math.min(MAX_GUEST_TRIAL_ATTEMPTS, tState.count + 1);
+        tState.usedIds = [...new Set([...tState.usedIds, ...currentExam.questions.map(q => q.id).filter(Boolean)])];
+        saveGuestTrialState(tState);
+        clearGuestTrialProgress();
+        guestResultUnlocked = false;
+      }
       const percent = total > 0 ? Math.round((correctCount / total) * 1000) / 10 : 0;
       const passed = percent >= 60;
       let timeUsedStr = 'ไม่จำกัดเวลา';
@@ -3551,6 +3745,12 @@
       if (topicSection && topicBars) {
         if (topicSummary.length > 0) {
           topicSection.classList.remove('hidden');
+          const topicGateEl = document.getElementById('resultTopicBlurGate');
+          const shouldBlurTopic = isGuestTrialSession && !guestResultUnlocked;
+          topicBars.classList.toggle('blur-sm', shouldBlurTopic);
+          topicBars.classList.toggle('select-none', shouldBlurTopic);
+          topicBars.classList.toggle('pointer-events-none', shouldBlurTopic);
+          if (topicGateEl) topicGateEl.classList.toggle('hidden', !shouldBlurTopic);
           topicBars.innerHTML = topicSummary.map(st => {
             const p = st.percent;
             const badgeCls = p >= 70 ? 'bg-emerald-100 text-emerald-800' : (p >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800');
@@ -3622,12 +3822,33 @@
 
     function renderReviewList() {
       const container = document.getElementById('reviewListContainer'); container.innerHTML = '';
+      let guestGateInserted = false;
       currentExam.questions.forEach((q, idx) => {
         const userAns = currentExam.userAnswers[idx];
         const isCorrect = userAns !== undefined && userAns === q.answer;
         const isFlagged = currentExam.flagged.has(idx);
         if (reviewFilter === 'wrong' && isCorrect) return;
         if (reviewFilter === 'flagged' && !isFlagged) return;
+        const isBlurred = isGuestTrialSession && !guestResultUnlocked && idx >= 10;
+        if (isBlurred && !guestGateInserted) {
+          guestGateInserted = true;
+          const gate = document.createElement('div');
+          gate.className = 'rounded-2xl border-2 border-gold bg-gradient-to-r from-maroon-dark via-maroon to-maroon-light text-white p-5 shadow-lg flex flex-col sm:flex-row items-center gap-4';
+          gate.innerHTML = `
+            <img src="images/ja_jod_point.png" alt="พี่จ่าจ๊อด" class="w-16 h-16 object-contain shrink-0" onerror="this.style.display='none'" />
+            <div class="flex-1 text-center sm:text-left space-y-1">
+              <div class="text-xs font-heading uppercase tracking-wider text-gold-light">★ เฉลยละเอียดข้อที่ 11 เป็นต้นไป</div>
+              <div class="font-heading font-bold text-base sm:text-lg">ปลดล็อกเฉลยครบทุกข้อและคลังเต็ม 6 วิชา</div>
+              <p class="text-xs text-khaki-card">สมัครสมาชิกหรือทัก LINE OA ${adminConfig.lineOaId} ได้เลยครับ หรือกดข้ามเพื่อดูเฉลยทั้งหมดชั่วคราว</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 shrink-0">
+              <button type="button" onclick="openMembershipModal()" class="px-3.5 py-2 rounded-xl bg-gold hover:bg-gold-light text-maroon-dark font-heading text-xs font-extrabold shadow">สมัครสมาชิก</button>
+              <button type="button" onclick="openLineOAChat('สวัสดีครับ สนใจปลดล็อกเฉลยข้อสอบเต็มชุดครับ')" class="px-3.5 py-2 rounded-xl bg-line hover:bg-line-dark text-white font-heading text-xs font-bold shadow">LINE ${adminConfig.lineOaId}</button>
+              <button type="button" onclick="unlockGuestResultPreview()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-heading text-xs font-semibold">ข้ามดูทั้งหมด</button>
+            </div>
+          `;
+          container.appendChild(gate);
+        }
         const card = document.createElement('div');
         card.className = `rounded-2xl border-2 p-5 space-y-3 ${isCorrect ? 'border-emerald-200 bg-emerald-50/20' : 'border-red-200 bg-red-50/20'}`;
         card.innerHTML = `
@@ -3635,7 +3856,7 @@
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
           ${q.image ? `<div class="my-2"><img src="${q.image}" alt="ภาพประกอบ" loading="lazy" class="max-h-56 rounded-xl border border-khaki bg-white object-contain" /></div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oIdx) => `<div class="p-2.5 rounded-xl border text-sm ${oIdx === q.answer ? 'bg-emerald-100/80 border-emerald-500 text-emerald-950 font-bold' : (oIdx === userAns ? 'bg-red-100/80 border-red-400 text-red-950' : 'bg-white border-gray-200')}">${oIdx + 1}. ${opt}</div>`).join('')}</div>
-          <div class="flex items-start gap-3 bg-khaki-bg/90 rounded-xl p-3.5 border border-khaki">
+          <div class="flex items-start gap-3 bg-khaki-bg/90 rounded-xl p-3.5 border border-khaki ${isBlurred ? 'blur-sm select-none pointer-events-none' : ''}">
             <img src="images/ja_jod_explain.png" alt="พี่จ่าจ๊อดอธิบายเฉลย" loading="lazy"
                  class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
                  onerror="this.style.display='none'" />

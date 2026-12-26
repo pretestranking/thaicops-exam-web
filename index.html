@@ -105,6 +105,9 @@
           <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium transition flex items-center gap-1.5 bg-gold text-maroon-dark shadow">
             <span>สนามสอบ</span>
           </button>
+          <button id="navStudyBtn" onclick="navigateTo('study')" data-nav="study" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium transition flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15">
+            <span>📖 สรุปเนื้อหา</span>
+          </button>
 
           <!-- Admin Only Button -->
           <button id="navAdminBtn" onclick="navigateTo('admin')" data-nav="admin" class="hidden nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium transition flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 relative">
@@ -382,6 +385,9 @@
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               คลังข้อสอบพร้อมใช้งาน: <strong id="dashTotalBadge" class="text-gold-light">-- ข้อ</strong>
             </span>
+            <button onclick="navigateTo('study')" class="px-3.5 py-1.5 rounded-xl bg-white/95 hover:bg-white text-maroon font-heading font-bold transition shadow flex items-center gap-1.5">
+              <span>📖 สรุปเนื้อหาจากคลัง</span>
+            </button>
             <button onclick="startWrongReviewExam()" class="px-3.5 py-1.5 rounded-xl bg-gold hover:bg-gold-light text-maroon-dark font-heading font-bold transition shadow flex items-center gap-1.5">
               <span>🎯 ทบทวนข้อที่เคยผิด (<span id="dashWrongCount">0</span>)</span>
             </button>
@@ -394,6 +400,44 @@
 
       <!-- พี่จ่าจ๊อดหน้าสนามสอบ -->
       <div id="mascotDashBox"></div>
+
+      <!-- Mission & XP Learning Guide Card (ปรับอัตโนมัติตามคลังข้อสอบ) -->
+      <div id="missionXpSection" class="bg-white rounded-2xl border-2 border-gold/70 shadow-md overflow-hidden">
+        <div class="bg-gradient-to-r from-maroon-dark via-maroon to-maroon-light px-5 py-4 text-white flex flex-wrap items-center justify-between gap-4 border-b-2 border-gold">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gold/20 border-2 border-gold flex items-center justify-center text-gold font-heading font-extrabold text-xl shrink-0">
+              ★
+            </div>
+            <div>
+              <div class="text-[11px] font-heading uppercase tracking-wider text-gold-light">POLICE STUDY MISSION • XP GUIDE</div>
+              <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                <h3 id="xpRankTitle" class="font-heading font-bold text-lg text-white leading-tight">นักเรียนนายสิบ (นสต.)</h3>
+                <span id="xpStreakBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-400/25 border border-gold/50 text-gold-light text-[11px] font-heading font-bold">🔥 ต่อเนื่อง 1 วัน</span>
+              </div>
+            </div>
+          </div>
+          <div class="w-full sm:w-64 space-y-1">
+            <div class="flex items-center justify-between text-xs font-heading">
+              <span class="text-gold-light font-bold"><span id="xpCurrentValue">0</span> XP</span>
+              <span id="xpNextRankLabel" class="text-khaki-card">อีก 150 XP เลื่อนยศ</span>
+            </div>
+            <div class="w-full h-2.5 bg-black/35 rounded-full overflow-hidden border border-gold/40">
+              <div id="xpProgressBar" class="h-full bg-gradient-to-r from-gold to-yellow-300 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs sm:text-sm text-gray-700 font-medium">
+              ทำภารกิจเก็บค่า XP ตามลำดับเพื่อปูพื้นฐานครบ 6 วิชา (ปรับตามขนาดคลัง <strong id="missionBankTotal">--</strong> ข้ออัตโนมัติ)
+            </p>
+            <button type="button" onclick="navigateTo('study')" class="text-xs font-heading font-bold text-maroon hover:underline">
+              ไปที่คลังสรุปเนื้อหา →
+            </button>
+          </div>
+          <div id="missionListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
 
       <!-- Curated Exam Sets Section -->
       <div id="curatedSetsSection" class="bg-white rounded-2xl border-2 border-maroon/20 p-5 shadow-md space-y-3.5 hidden">
@@ -718,6 +762,39 @@
         </div>
         <div id="reviewListContainer" class="space-y-4"></div>
       </div>
+    </section>
+
+    <!-- ==================== 3.5 SELF-STUDY SUMMARY HUB ==================== -->
+    <section id="view-study" class="hidden space-y-5">
+      <div class="bg-gradient-to-r from-maroon-dark via-maroon to-maroon-light rounded-2xl p-5 sm:p-6 text-white shadow-lg border-2 border-gold/70 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="text-xs font-heading uppercase tracking-wider text-gold-light">SELF-STUDY SUMMARY HUB</span>
+          <h2 class="text-xl sm:text-2xl font-bold">สรุปเนื้อหาจากคลังข้อสอบ (6 วิชา • แยกตามหัวข้อย่อย)</h2>
+          <p class="text-xs sm:text-sm text-khaki-card">
+            รวบรวมคำตอบที่ถูกต้องและคำอธิบายจากคลังข้อสอบทั้งหมด <strong id="studyTotalQCount" class="text-gold-light">--</strong> ข้อ เพื่อใช้อ่านทบทวนก่อนสอบจริง — กดอ่านจบแต่ละหัวข้อรับ <strong>+15 XP</strong>
+          </p>
+        </div>
+        <button type="button" onclick="navigateTo('dashboard')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-heading text-xs sm:text-sm font-semibold shrink-0">
+          ← กลับหน้าสนามสอบ
+        </button>
+      </div>
+
+      <div id="mascotStudyBox"></div>
+
+      <div class="bg-white rounded-2xl border-2 border-khaki shadow-sm p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-8">
+            <input type="text" id="studySearchInput" oninput="renderStudyHub()" placeholder="ค้นหาหัวข้อย่อย, คำสำคัญ, สูตร, มาตรา, หรือคำอธิบาย..." class="w-full px-4 py-2.5 rounded-xl border border-khaki bg-khaki-bg/40 text-sm focus:outline-none focus:border-maroon" />
+          </div>
+          <div class="sm:col-span-4 flex items-center justify-end gap-2 text-xs sm:text-sm font-heading font-semibold text-maroon-dark bg-khaki-bg/60 rounded-xl px-3.5 py-2 border border-khaki/70">
+            <span>อ่านทบทวนแล้ว:</span>
+            <strong id="studyReadProgressText" class="text-emerald-700">0 / 0 หัวข้อ</strong>
+          </div>
+        </div>
+        <div id="studySubjectPills" class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll"></div>
+      </div>
+
+      <div id="studyTopicsContainer" class="space-y-3.5"></div>
     </section>
 
     <!-- ==================== 4. ADMIN PANEL VIEW ==================== -->
@@ -1209,26 +1286,31 @@
   <nav id="mobileBottomNav" aria-label="เมนูหลักมือถือ"
        class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-gold shadow-[0_-4px_20px_rgba(0,0,0,0.12)]"
        style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <div class="grid grid-cols-4 h-16">
+    <div class="grid grid-cols-5 h-16">
       <button type="button" onclick="mobileNavGo('dashboard')" data-mnav="dashboard"
-              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-maroon font-heading text-[11px] font-bold active:bg-khaki-bg/60 transition">
+              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-maroon font-heading text-[10px] font-bold active:bg-khaki-bg/60 transition">
         <span class="text-lg leading-none">🏠</span>
         <span>สนามสอบ</span>
       </button>
+      <button type="button" onclick="mobileNavGo('study')" data-mnav="study"
+              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-600 font-heading text-[10px] font-semibold active:bg-khaki-bg/60 transition">
+        <span class="text-lg leading-none">📖</span>
+        <span>สรุป</span>
+      </button>
       <button type="button" onclick="mobileNavGo('wrong')" data-mnav="wrong"
-              class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-gray-600 font-heading text-[11px] font-semibold active:bg-khaki-bg/60 transition">
+              class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-gray-600 font-heading text-[10px] font-semibold active:bg-khaki-bg/60 transition">
         <span class="relative text-lg leading-none">🎯
           <span id="mobileNavWrongBadge" class="hidden -top-1.5 -right-3 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </span>
-        <span>ทบทวนข้อผิด</span>
+        <span>ข้อผิด</span>
       </button>
       <button type="button" onclick="mobileNavGo('history')" data-mnav="history"
-              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-600 font-heading text-[11px] font-semibold active:bg-khaki-bg/60 transition">
+              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-600 font-heading text-[10px] font-semibold active:bg-khaki-bg/60 transition">
         <span class="text-lg leading-none">📜</span>
         <span>ประวัติ</span>
       </button>
       <button type="button" onclick="mobileNavGo('membership')" data-mnav="membership"
-              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-heading text-[11px] font-bold active:bg-emerald-50 transition">
+              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-heading text-[10px] font-bold active:bg-emerald-50 transition">
         <span class="text-lg leading-none">💳</span>
         <span>สมัคร</span>
       </button>
@@ -1883,6 +1965,7 @@
       loadSessionFromStorage();
       renderDashboard();
       renderHistory();
+      evaluateAndClaimMissions(true);
       renderResumeBanner();
       renderWrongSummaryUI();
       updateGuestTrialButtonUI();
@@ -3119,6 +3202,11 @@
         openMembershipModal();
         return;
       }
+      if (action === 'study') {
+        if (!currentSession && !isGuestTrialSession) { switchView('login'); return; }
+        switchView('study');
+        return;
+      }
       if (action === 'wrong') {
         startWrongReviewExam();
         return;
@@ -3144,21 +3232,22 @@
     function updateMobileBottomNavVisibility(viewName) {
       const nav = document.getElementById('mobileBottomNav');
       if (!nav) return;
-      // แสดงบนมือถือเฉพาะหน้าสนามสอบและหน้าสรุปผล (ซ่อนระหว่างทำข้อสอบ หน้าล็อกอิน และหน้าแอดมิน)
-      const shouldShow = (viewName === 'dashboard' || viewName === 'result') && (currentSession?.role === 'examinee' || isGuestTrialSession);
+      // แสดงบนมือถือเฉพาะหน้าสนามสอบ สรุปเนื้อหา และหน้าสรุปผล (ซ่อนระหว่างทำข้อสอบ หน้าล็อกอิน และหน้าแอดมิน)
+      const shouldShow = (viewName === 'dashboard' || viewName === 'study' || viewName === 'result') && (currentSession?.role === 'examinee' || isGuestTrialSession);
       nav.classList.toggle('hidden', !shouldShow);
       nav.querySelectorAll('.mnav-btn').forEach(btn => {
         const key = btn.getAttribute('data-mnav');
-        if (key === 'dashboard') {
-          btn.classList.toggle('text-maroon', viewName === 'dashboard');
-          btn.classList.toggle('font-bold', viewName === 'dashboard');
-          btn.classList.toggle('text-gray-600', viewName !== 'dashboard');
+        if (key === 'dashboard' || key === 'study') {
+          const active = key === viewName;
+          btn.classList.toggle('text-maroon', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-gray-600', !active);
         }
       });
     }
 
     function switchView(viewName) {
-      ['login', 'dashboard', 'exam', 'result', 'admin'].forEach(v => {
+      ['login', 'dashboard', 'study', 'exam', 'result', 'admin'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -3170,6 +3259,8 @@
 
       if (viewName === 'dashboard') {
         renderExamineeProfileBar(); renderDashboard(); renderDashboardSets(); renderHistory(); renderResumeBanner(); renderWrongSummaryUI();
+      } else if (viewName === 'study') {
+        renderStudyHub();
       } else if (viewName === 'admin') {
         renderPaymentOrdersList(); renderRecoveryQueue(); renderExamineeTable(); renderAdminSetsList(); renderQuestionBank();
       }
@@ -3216,8 +3307,818 @@
       modal.classList.add('hidden'); modal.classList.remove('flex');
     }
 
+    // ==================== MISSION, XP & SELF-STUDY SUMMARY HUB ====================
+    const STORAGE_KEY_STUDY_XP = 'police_nco_study_xp_v1';
+    const XP_RANKS = [
+      { minXp: 0, title: 'นักเรียนนายสิบ (นสต.)' },
+      { minXp: 150, title: 'พลตำรวจฝึกหัด' },
+      { minXp: 400, title: 'ส.ต.ต. สายปราบปราม' },
+      { minXp: 800, title: 'ส.ต.ท. ชำนาญการ' },
+      { minXp: 1400, title: 'ส.ต.อ. ดาวเด่น' },
+      { minXp: 2200, title: 'จ.ส.ต. พร้อมลงสนามจริง!' }
+    ];
+
+    let studySelectedSubject = 'all';
+    const studyExpandedTopics = new Set();
+    const studyShowAllItemsTopics = new Set();
+
+    function getStudyProfileKey() {
+      if (currentSession && currentSession.role === 'examinee' && currentSession.examCode) {
+        return `ex_${currentSession.examCode.toUpperCase()}`;
+      }
+      return 'guest';
+    }
+
+    function getAllStudyXpStore() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_STUDY_XP) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) { return {}; }
+    }
+
+    function getStudyProgressState() {
+      const store = getAllStudyXpStore();
+      const key = getStudyProfileKey();
+      const p = store[key] || {};
+      return {
+        xp: typeof p.xp === 'number' ? p.xp : 0,
+        completedMissionIds: Array.isArray(p.completedMissionIds) ? p.completedMissionIds : [],
+        readTopics: Array.isArray(p.readTopics) ? p.readTopics : [],
+        answeredTotal: typeof p.answeredTotal === 'number' ? p.answeredTotal : 0,
+        drilledTopics: Array.isArray(p.drilledTopics) ? p.drilledTopics : [],
+        completedMocks: typeof p.completedMocks === 'number' ? p.completedMocks : 0,
+        passedExam15: Boolean(p.passedExam15),
+        lastActiveDate: p.lastActiveDate || '',
+        streakDays: typeof p.streakDays === 'number' ? p.streakDays : 0
+      };
+    }
+
+    function saveStudyProgressState(state) {
+      try {
+        const store = getAllStudyXpStore();
+        store[getStudyProfileKey()] = state;
+        localStorage.setItem(STORAGE_KEY_STUDY_XP, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function getRankForXp(xp) {
+      let current = XP_RANKS[0];
+      let next = XP_RANKS[1] || null;
+      for (let i = 0; i < XP_RANKS.length; i++) {
+        if (xp >= XP_RANKS[i].minXp) {
+          current = XP_RANKS[i];
+          next = XP_RANKS[i + 1] || null;
+        }
+      }
+      return { current, next };
+    }
+
+    function touchStudyStreak(state) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastActiveDate === today) return;
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      state.streakDays = state.lastActiveDate === yesterday ? (state.streakDays || 0) + 1 : 1;
+      state.lastActiveDate = today;
+    }
+
+    function awardStudyXP(amount, reason = '') {
+      if (!amount || amount <= 0) return;
+      const state = getStudyProgressState();
+      const beforeRank = getRankForXp(state.xp).current.title;
+      state.xp += amount;
+      touchStudyStreak(state);
+      saveStudyProgressState(state);
+      const afterRank = getRankForXp(state.xp).current.title;
+      if (afterRank !== beforeRank) {
+        showToast(`🎖 เลื่อนยศเป็น "${afterRank}"! (+${amount} XP)`, 'success');
+      } else if (reason) {
+        showToast(`+${amount} XP • ${reason}`, 'success');
+      }
+    }
+
+    const STUDY_GUIDES = {
+      "คณิตศาสตร์||อนุกรมและแบบรูป": {
+        "title": "สรุปสูตรลัดและรูปแบบอนุกรม",
+        "bullets": [
+          "ผลต่างหลายชั้น: หากชั้นที่ 1 ยังไม่คงที่ ให้หาผลต่างชั้นที่ 2 หรือเช็กอัตราส่วนการเพิ่ม/ลดของผลต่าง (เช่น ลดลงโดยหารด้วย 5: 1875 → 375 → 75 → 15 → 3)",
+          "อนุกรมชุดละ 3 ตัว: จับกลุ่มทีละ 3 พจน์ โดยพจน์ที่ 3 มักเกิดจากผลคูณ/ผลบวกของ 2 พจน์แรก เช่น (2, 4, 8), (3, 4, 12), (4, 4, 16)",
+          "อนุกรมกำลังสองและตาราง: จำชุดกำลังสอง 1, 4, 9, 16, 25 (ผลบวก 5 พจน์แรก = 55) และเช็กความสัมพันธ์ในตารางทั้งแนวนอน/แนวตั้ง (เช่น +1, +2, +3)",
+          "จำนวนคู่/คี่เรียงกัน: ตั้งเป็น x, x+2, x+4, x+6 แล้วใช้เงื่อนไขผลรวมแก้หา x ได้ทันที",
+          "โจทย์เครื่องหมายพิเศษ (Operation): หาสูตรเชื่อม a * b จากตัวอย่าง 2 คู่ก่อน เช่น a * b = a² + b² แล้วค่อยแทนค่าคู่ที่ถาม"
+        ],
+        "tip": "เจอโจทย์อนุกรมยาว ๆ ลองนับจำนวนพจน์ก่อน ถ้ารูปแบบสลับเครื่องหมายหรือเป็นชุดซ้ำ ให้จับกลุ่มทีละ 3 พจน์แล้วหาผลบวกแต่ละกลุ่ม"
+      },
+      "คณิตศาสตร์||คณิตศาสตร์ทั่วไป": {
+        "title": "สรุปตรรกศาสตร์ การนับ อัตราส่วนเศษส่วน และพิสัย",
+        "bullets": [
+          "ตรรกศาสตร์สมมูล: ประพจน์ p → q สมมูลกับ ~q → ~p (แย้งสลับที่) และถ้า A อยู่ใน B แล้วไม่เป็น B ย่อมไม่เป็น A",
+          "การแข่งขันพบกันหมด (เหย้า-เยือน): ใช้สูตร n(n − 1) เช่น 20 ทีม แข่ง 20 × 19 = 380 ครั้ง",
+          "การเรียงสับเปลี่ยนของต่างกันทั้งหมด: n! เช่น ทาสีลูกเต๋า 6 หน้าไม่ซ้ำ = 6! = 720 วิธี",
+          "ค่าพิสัย (Range) = ค่าสูงสุด − ค่าต่ำสุด",
+          "โจทย์อายุ/เศษส่วนที่ดิน: ยึดเวลาปัจจุบันเป็นตัวตั้งเสมอ ส่วนเศษส่วนที่เหลือ = 1 − (ผลรวมส่วนที่แบ่งไปแล้ว)"
+        ],
+        "tip": "โจทย์อุปมาอุปไมยในหมวดนี้ ให้ดูระดับความเข้มข้นหรือทิศทางความสัมพันธ์ (เช่น เสนอแนะ : เรียกร้อง :: ขอร้อง : สั่ง)"
+      },
+      "คณิตศาสตร์||ร้อยละ อัตราส่วน และกำไร-ขาดทุน": {
+        "title": "สรุปสูตรร้อยละ ส่วนลด อัตราส่วน และของผสม",
+        "bullets": [
+          "ส่วนลดซ้อน: ห้ามนำ % มาบวกกันตรง ๆ เช่น ลด 10% แล้วลดเพิ่มอีก 10% จากราคาที่ลดแล้ว จะเหลือจ่าย 0.9 × 0.9 = 81% (เช่น 200 → 180 → 162 บาท)",
+          "หาทุนจากราคาขาย: ทุน = (ราคาขาย × 100) ÷ (100 + %กำไร) หรือใช้เทียบหลังหักส่วนลดก่อน",
+          "ดอกเบี้ยอย่างง่าย: ดอกเบี้ย = เงินต้น × อัตราดอกเบี้ย × เวลา (ปี)",
+          "ของผสม: ปริมาณเนื้อสารเดิมคงที่เมื่อเติมน้ำ ความเข้มข้นใหม่ = (เนื้อสารเดิม ÷ ปริมาตรรวมใหม่) × 100%",
+          "อัตราส่วนหลายจำนวน: รวมจำนวนส่วนทั้งหมดแล้วเทียบค่าเงิน/จำนวนคนจริงต่อ 1 ส่วนก่อนค่อยคูณกลับ"
+        ],
+        "tip": "โจทย์พื้นที่เปลี่ยนเป็น % (ฐานลด/สูงเพิ่ม หรือวงกลมเพิ่มเป็น 4 เท่า) แทนเลขง่าย ๆ เช่น ฐาน 10 สูง 10 จะเห็นคำตอบใน 10 วินาที"
+      },
+      "คณิตศาสตร์||สมการ เศษส่วน และจำนวน": {
+        "title": "สรุปสมการเชิงเส้นและ ห.ร.ม./ค.ร.น.",
+        "bullets": [
+          "สูตรความสัมพันธ์: ผลคูณของเลข 2 จำนวน = ห.ร.ม. × ค.ร.น.",
+          "สมการคะแนนสอบ: คะแนนรวม = (คะแนนข้อถูก × x) − (คะแนนหักข้อผิด × (จำนวนข้อ − x))",
+          "โจทย์แบ่งส่วนหลายเท่า: ตั้งตัวที่เล็กที่สุดเป็น x เพื่อไม่ต้องทำงานกับเศษส่วน เช่น x, 10x, 20x รวมกันได้ 31x",
+          "โจทย์สัตว์-ขา / เกาะบัว / ทบเชือก: ตั้งจำนวนสิ่งของหลักเป็น x แล้วเขียน 2 เงื่อนไขจับเท่ากัน (เช่น นก = x + 1 = 2(x − 4))"
+        ],
+        "tip": "แก้สมการเสร็จให้ตรวจคำตอบด้วยการแทน x กลับในเงื่อนไขโจทย์ 1 ครั้งทุกข้อเพื่อกันหลงเครื่องหมาย"
+      },
+      "คณิตศาสตร์||อัตราเร็ว ระยะทาง และงาน": {
+        "title": "สรุปสูตรไล่ตาม รถไฟผ่านสถานี ปักเสา และช่วยกันทำงาน",
+        "bullets": [
+          "ไล่ตามกันทัน: เวลาตามทัน = ระยะทางที่ห่างกันเริ่มต้น ÷ (ความเร็วเร็วกว่า − ความเร็วช้ากว่า) — ระวังแปลงนาทีเป็นชั่วโมง (เช่น 10 นาที = 1/6 ชม.)",
+          "รถไฟผ่านชานชาลา/สถานี: ระยะทางรวม = ความยาวรถไฟ + ความยาวสถานี แล้วใช้ t = ระยะทาง ÷ อัตราเร็ว",
+          "ช่วยกันทำงาน 2 คน: t_รวม = (t₁ × t₂) ÷ (t₁ + t₂)",
+          "ปักเสาไฟฟ้า: 1 ข้าง = (ระยะทางทั้งหมด ÷ ระยะห่าง) + 1 (ต้องปักหัว-ท้าย) ถ้าปัก 2 ข้างให้นำไปคูณ 2"
+        ],
+        "tip": "เช็กหน่วยก่อนคำนวณทุกครั้ง (กม. คู่กับ กม./ชม., เมตร คู่กับ ม./วินาที) โดยเฉพาะโจทย์รถแข่งกับรถไฟ"
+      },
+      "คณิตศาสตร์||สถิติและความน่าจะเป็น": {
+        "title": "สรุปค่าเฉลี่ย มัธยฐาน และความน่าจะเป็น",
+        "bullets": [
+          "ค่าเฉลี่ยเลขคณิต (x̄) = ผลรวมข้อมูล ÷ จำนวนข้อมูล (ในลำดับเลขคณิตจำนวนคี่ ค่าเฉลี่ยจะเท่ากับพจน์กลางพอดี)",
+          "มัธยฐาน: ต้องเรียงข้อมูลจากน้อยไปมากก่อน แล้วหยิบค่าตรงกลาง",
+          "ความน่าจะเป็น: P(E) = n(E) ÷ n(S)",
+          "ฐานตัวอย่างที่ออกบ่อย: ลูกเต๋า 1 ลูก n(S)=6 (หน้าคู่={2,4,6}, จำนวนเฉพาะ={2,3,5} → P=1/2), ลูกเต๋า 2 ลูก n(S)=36 (ออกหน้าเหมือนกัน 6 แบบ → P=1/6), เหรียญ 2 เหรียญ n(S)=4"
+        ],
+        "tip": "ระวังเลข 1 ไม่ใช่จำนวนเฉพาะ จำนวนเฉพาะบนหน้าลูกเต๋าคือ 2, 3, 5 เท่านั้น"
+      },
+      "คณิตศาสตร์||เรขาคณิตและพื้นที่": {
+        "title": "สรุปสูตรมุมเข็มนาฬิกา รูปหลายเหลี่ยม และปริมาตร",
+        "bullets": [
+          "มุมเข็มนาฬิกา: |30H − 5.5M| (เช่น 15.30 น. แทน H=3, M=30 → |90 − 165| = 75°)",
+          "มุมภายในแต่ละมุมของรูป n เหลี่ยมด้านเท่ามุมเท่า = [(n − 2) × 180°] ÷ n (รูปห้าเหลี่ยม = 108°)",
+          "เรียงเป็นรูปสามเหลี่ยม 1 ถึง n: ใช้สูตร n(n + 1) ÷ 2 (เช่น 10 แถว = 55 คน)",
+          "ปริมาตรทรงผสม: แยกหาทีละชิ้น (เช่น ทรงสี่เหลี่ยมมุมฉาก กว้าง×ยาว×สูง + พีระมิด) แล้วนำมารวมกัน"
+        ],
+        "tip": "สูตร |30H − 5.5M| ใช้เวลาแบบ 12 ชั่วโมงเสมอ (เช่น 15.30 น. ให้แทน H = 3 ไม่ใช่ 15)"
+      },
+      "ภาษาไทย||หลักภาษาไทยทั่วไป": {
+        "title": "สรุปการอ่านออกเสียง ไม้ม้วน และจับใจความ",
+        "bullets": [
+          "ไม้ม้วน (ใ-) มี 20 คำในบทท่องจำ: ผู้ใหญ่หาผ้าใหม่ ให้สะใภ้ใช้คล้องคอ ใฝ่ใจเอาใส่ห่อ มิหลงใหลใครขอดูฯ",
+          "การอ่านบ้านเลขที่ที่มีเครื่องหมายทับ (/): เลขหน้าอ่านแบบจำนวนเต็ม เลขหลังอ่านเรียงตัว เช่น 27/443 อ่านว่า ยี่-สิบ-เจ็ด ทับ สี่-สี่-สาม",
+          "คำอ่านที่มักออกสอบ: พลการ อ่านว่า พะ-ละ-กาน (แปลว่า อำเภอใจ), ชาตินิยม อ่านว่า ชาด-นิ-ยม (ไม่ออกเสียงสระอิ)",
+          "การแทรกเสียง: เติมเสียง “อะ” ระหว่างคำเพื่อให้กลมกลืน เช่น หมากม่วง → มะม่วง, ตาวัน → ตะวัน",
+          "จับใจความ/ตีความ: มองหาเจตนาแท้จริงของผู้เขียน เช่น ป้ายประชดเชิงขำขันเพื่อเตือนมารยาท หรือโคลงโลกนิติเปรียบเทียบใจคนยากแท้หยั่งถึง"
+        ],
+        "tip": "อ่านโจทย์คำอ่านให้ช้าลง 1 จังหวะ ระวังคำที่พยางค์กลางไม่ออกเสียงอิ/อุ (ชาตินิยม, ประวัติศาสตร์, ภูมิศาสตร์)"
+      },
+      "ภาษาไทย||คำศัพท์และความหมาย": {
+        "title": "สรุปคำศัพท์ออกบ่อยและหลักการเลือกใช้คำ",
+        "bullets": [
+          "ศัพท์สำคัญในคลัง: มัธยัสถ์ = ประหยัด, มหันต์ = มาก/ใหญ่หลวง, อุดมการณ์ = อุดมคติอันสูงส่ง, อบอวล = หอมตลบทั่วบริเวณ",
+          "คำความหมายกว้าง vs แคบ: เช่น “เครื่องทองเหลือง” ครอบคลุมของใช้หลายชนิด",
+          "คำตรงข้ามและคำไม่เข้าพวก: ดูเจตนาและอารมณ์ของคำ เช่น กวดขัน (เพื่อความเรียบร้อย/หวังดี) ต่างจากคำเชิงตำหนิกดดัน",
+          "คู่คำสลับลำดับแล้วยังมีความหมาย: เช่น หม่นหมอง – หมองหม่น"
+        ],
+        "tip": "โจทย์เติมคำในช่องว่าง ให้สังเกตคำขยายที่อยู่รอบข้าง (เช่น ดอกไม้ → อบอวล) แล้วตัดตัวเลือกที่ไม่ตรงระดับภาษา"
+      },
+      "ภาษาไทย||สำนวน สุภาษิต และคำพังเพย": {
+        "title": "สรุปสำนวนไทยที่เจอบ่อยในคลังข้อสอบ",
+        "bullets": [
+          "กินแกงร้อน = เร่งรีบทำงานเมื่อจวนเวลาหรือใกล้หมดกำหนด",
+          "จับปลาสองมือ = ทำสองอย่างพร้อมกันอาจเสียทั้งคู่",
+          "รักพี่เสียดายน้อง = ลังเลตัดสินใจไม่ถูกเพราะดีทั้งสองอย่าง",
+          "ตีปลาหน้าไซ = พูดหรือทำขัดขวางให้เสียเรื่อง • ตีวัวกระทบคราด = โกรธคนหนึ่งแล้วไปพาลอีกคน",
+          "น้ำลดตอผุด ≈ ความลับไม่มีในโลก • ถอยหลังเข้าคลอง = ยึดวิธีเดิมไม่ก้าวหน้า • ว่าวขาดลอย = จากไปไม่หวนกลับ"
+        ],
+        "tip": "ถ้าโจทย์ถาม “คู่ไหนไม่คล้ายกัน” ให้แยกความหมายทีละสำนวนก่อน อย่าดูแค่คำซ้ำเหมือนกัน"
+      },
+      "ภาษาไทย||การสะกดคำและตัวการันต์": {
+        "title": "สรุปคำสะกดผิดยอดฮิตตามราชบัณฑิตฯ",
+        "bullets": [
+          "คำที่เขียนถูกต้อง: อนุญาต (ไม่มีสระอิ), สังเกต (ไม่มีสระอุ), กะเพรา (ไม่มี ร หลัง ก), สังสรรค์ (มี ค์ การันต์)",
+          "คำที่มักสะกดผิด: โน๊ต ✗ → โน้ต ✓ (ใช้ไม้เอก), เบญจเพศ ✗ → เบญจเพส ✓ (ไม่มี ศ การันต์)",
+          "ไม้ม้วน/ไม้มลาย: ลำไย (ไม้มลาย ✓), เหล็กใน และ หมาใน ไม่อยู่ในกลอนไม้ม้วน 20 คำ",
+          "คำอ่านที่ต้องจำ: เกียรติประวัติ อ่านว่า เกียด-ติ-ประ-หวัด, สัปดาห์ อ่านว่า สับ-ดา"
+        ],
+        "tip": "คำว่า อนุญาต กับ สังเกต เป็นคู่คลาสสิก จำง่าย ๆ ว่า “ไม่มีสระทั้งคู่”"
+      },
+      "ภาษาไทย||ประโยคและภาษาราชการ": {
+        "title": "สรุปชนิดประโยค การเรียงข้อความ และเครื่องหมายวรรคตอน",
+        "bullets": [
+          "ประโยคความซ้อน: มีประโยคหลัก + ประโยคย่อย เชื่อมด้วยประพันธสรรพนาม ที่ / ซึ่ง / อัน (เช่น ตำรวจจับกุมผู้ร้ายที่กำลังหลบหนีข้ามแดน)",
+          "เจตนาประโยค: สังเกตคำบ่งชี้ เช่น “โปรดอย่า...นะคะ” = การสั่งแบบปฏิเสธเชิงขอร้องวิงวอน",
+          "เรียงลำดับประโยค: เรียงจาก กลุ่มเป้าหมาย → คำแนะนำ/การกระทำ → จุดประสงค์/ผลลัพธ์",
+          "เครื่องหมายปรัศนี (?) ใช้หลังประโยคคำถาม"
+        ],
+        "tip": "เจอโจทย์เรียงประโยค ให้หาประโยคเปิด (มักขึ้นต้นด้วยกลุ่มเป้าหมายหรือประธานชัดเจน) แล้วตัดตัวเลือกได้ครึ่งหนึ่งทันที"
+      },
+      "ภาษาไทย||ราชาศัพท์และคำสุภาพ": {
+        "title": "สรุปหลักใช้คำราชาศัพท์และภาษาระดับทางการ",
+        "bullets": [
+          "ห้ามเติมคำว่า “ทรง” นำหน้าคำที่เป็นราชาศัพท์สมบูรณ์อยู่แล้ว เช่น พระราชทาน, เสด็จ, มีพระดำรัส",
+          "พระบรมราชโองการ = คำสั่งหรือคำบัญชาสูงสุดของพระมหากษัตริย์",
+          "ภาษาระดับทางการ: ใช้ถ้อยคำสุภาพ ตรงตามไวยากรณ์ ไม่ปนคำสแลงหรือภาษาปาก"
+        ],
+        "tip": "หลักทองคำของราชาศัพท์: กริยาราชาศัพท์แท้อยู่แล้ว ไม่ต้องมี “ทรง” นำหน้า"
+      },
+      "ภาษาไทย||การสร้างคำ (ประสม/สมาส/สนธิ/ซ้อน)": {
+        "title": "สรุปหลักแยกคำประสมกับคำสมาส",
+        "bullets": [
+          "คำประสม: เกิดจากคำไทย + คำไทย หรือคำภาษาต่างประเทศ + คำไทย (เช่น “รัตนขุนพล” = รตน [บาลี/สันสกฤต] + ขุนพล [ไทย] → เป็นคำประสม)",
+          "คำสมาส: ต้องเป็นคำบาลี + สันสกฤต หรือบาลี + บาลีเท่านั้น"
+        ],
+        "tip": "ถ้าเห็นคำหนึ่งเป็นคำไทยแท้ แยกออกจากคำสมาสได้ทันที จัดเป็นคำประสมครับ"
+      },
+      "ภาษาอังกฤษ||ภาษาอังกฤษทั่วไป": {
+        "title": "สรุปสำนวนสนทนา คำศัพท์สายตำรวจ และโครงสร้างพื้นฐาน",
+        "bullets": [
+          "How often...? (ถามความถี่) → ตอบเป็นความถี่ เช่น Every other day (วันเว้นวัน)",
+          "How do you do? (ทักทายพบกันครั้งแรกอย่างเป็นทางการ) → ตอบกลับด้วย How do you do?",
+          "Can you pass me...? → ตอบสุภาพ Here you are / ยินดีเมื่อสอบผ่าน → Congratulations! I’m so proud of you",
+          "คำศัพท์ต้องแม่น: application fees (ค่าธรรมเนียมสมัคร ต่างจาก fines = ค่าปรับ, fares = ค่าโดยสาร), suspect (ผู้ต้องสงสัย), measure (วัดขนาด — หลัง to ตามด้วย V.inf), unaffected (เป็นธรรมชาติ ไม่เสแสร้ง)",
+          "If-Clause แบบที่ 2 (สมมติสิ่งตรงข้ามปัจจุบัน): If I were you, I would + V1 (ใช้ were กับทุกประธาน)"
+        ],
+        "tip": "บทสนทนาในข้อสอบตำรวจมักตอบแบบสุภาพและเป็นธรรมชาติที่สุด ระวังคำตอบที่ตรงเกินไปหรือห้วนเกินไป"
+      },
+      "ภาษาอังกฤษ||Tenses & Grammar": {
+        "title": "สรุป Tenses, Passive Voice, Gerund และ Subject-Verb Agreement",
+        "bullets": [
+          "Past Simple (V2): สังเกตคำบอกอดีต last month, last night, When I was a child → started, walked, did",
+          "Present Continuous (is/am/are + V-ing): สังเกตคำอุทาน Listen!, Look! → is knocking",
+          "โครงสร้างสำคัญ: be going to + V.inf (ตั้งใจทำ), be worth + V-ing (คุ้มค่าที่จะ...), Although + S + V (แม้ว่า...แสดงความขัดแย้ง)",
+          "Passive Voice: be + V3 เช่น was caught red-handed (ถูกจับได้คาหนังคาเขา)",
+          "There is/are: กริยาผันตามคำนามด้านหลัง เช่น There are several hives of bees..."
+        ],
+        "tip": "ก่อนเลือกคำตอบให้ขีดเส้นใต้ “คำบอกเวลา” (Time Marker) ทุกข้อ จะตัดตัวเลือกผิดได้ 2–3 ข้อทันที"
+      },
+      "ภาษาอังกฤษ||Conversation & Reading": {
+        "title": "สรุปสำนวนตอบรับและเทคนิค Reading Comprehension",
+        "bullets": [
+          "สำนวนเด่นในคลัง: I do hope so (ฉันก็หวังอย่างนั้น — do เน้นย้ำ), I believe not (ฉันคิดว่าไม่น่าใช่), I take it black (ดื่มกาแฟดำไม่ใส่นม/น้ำตาล)",
+          "คำศัพท์จากบทความ: slipped = slid out of place accidentally (ลื่นไถลหลุดตำแหน่ง), upsurge = sudden rapid increase (พุ่งสูงขึ้นอย่างรวดเร็ว)",
+          "การหาจุดประสงค์/ข้อมูลเฉพาะ: อ่านคำสำคัญในคำถาม (เช่น when, why) แล้วกวาดสายตาหาประโยคตรงตัวในย่อหน้า (เช่น during the monsoon season)"
+        ],
+        "tip": "คำถามคำว่า “mean” หรือ “refer to” ให้ดูประโยคก่อนหน้าและหลังคำนั้นเสมอ ไม่แปลจากความจำอย่างเดียว"
+      },
+      "ภาษาอังกฤษ||Prepositions & Parts of Speech": {
+        "title": "สรุปตำแหน่ง Parts of Speech, Relative Pronoun และ too...to",
+        "bullets": [
+          "ตำแหน่งคำนาม (Noun): หลัง article (The/a/an) และหน้า of → The introduction of...",
+          "ตำแหน่งคำคุณศัพท์ (Adjective): วางหน้าคำนามเพื่อขยาย → Asian nations",
+          "โครงสร้าง too + adj + to + V1 = ...มากเกินไปที่จะ...",
+          "Relative & Noun Clause: whose แสดงความเป็นเจ้าของ (The house whose roof...), What ทำหน้าที่ประธานใน Noun Clause (What he promised...)",
+          "คำพ้องเสียง/ใกล้เคียง: weather (สภาพอากาศ) ≠ whether (หรือไม่), magician (นักมายากล)"
+        ],
+        "tip": "ดูคำหน้าและคำหลังช่องว่างเสมอ จะบอกได้ทันทีว่าต้องเติม N., V., Adj. หรือ Adv."
+      },
+      "ภาษาอังกฤษ||Vocabulary (คำศัพท์)": {
+        "title": "สรุปคำพ้องความหมาย (Synonyms) ออกสอบ",
+        "bullets": [
+          "emergency = urgent situation (สถานการณ์ฉุกเฉิน)",
+          "comprehensive = complete and thorough (ครอบคลุม/รอบด้าน)",
+          "mitigate = alleviate (บรรเทา/ลดความรุนแรง)",
+          "strategies = plans (กลยุทธ์/แผนการ)",
+          "influential = dominant (มีอิทธิพล/เด่นชัด)"
+        ],
+        "tip": "โจทย์ “closest in meaning” ให้แทนคำตอบกลับลงในประโยคเดิมแล้วเช็กว่าความหมายและน้ำเสียง (บวก/ลบ) ยังเหมือนเดิมไหม"
+      },
+      "คอมพิวเตอร์และเทคโนโลยีสารสนเทศ||เทคโนโลยีสารสนเทศทั่วไป": {
+        "title": "สรุปพื้นฐานสารสนเทศ Input/Output และระดับผู้บริหาร",
+        "bullets": [
+          "Data (ข้อมูลดิบ) → ประมวลผล → Information (สารสนเทศ)",
+          "Downloading = ดึงไฟล์จาก Remote Computer มายังเครื่องเรา • Connectivity = ความสามารถในการเชื่อมต่อ/แชร์สารสนเทศระหว่างเครื่อง",
+          "Soft Copy = แสดงผลชั่วคราวบนจอภาพ (เช่น LCD Screen) ต่างจาก Hard Copy ที่พิมพ์ลงกระดาษ",
+          "OMR / Mark Sensing = ใช้แสงตรวจเครื่องหมายดินสอดำบนกระดาษคำตอบปรนัย",
+          "Strategic Level = ผู้บริหารระดับสูงกำหนดนโยบายและแผนระยะยาว • หน่วยความเร็วสัญญาณนาฬิกา CPU = MHz / GHz"
+        ],
+        "tip": "จำคู่ตรงข้ามให้แม่น: Data vs Information และ Soft Copy (จอ) vs Hard Copy (กระดาษ)"
+      },
+      "คอมพิวเตอร์และเทคโนโลยีสารสนเทศ||ฮาร์ดแวร์และหน่วยความจำ": {
+        "title": "สรุปโครงสร้าง CPU หน่วยความจำ ตัวแปลภาษา และ OS",
+        "bullets": [
+          "CPU ประกอบด้วย 2 ส่วนหลัก: Control Unit (CU) + Arithmetic/Logic Unit (ALU)",
+          "Bus = เส้นทางรับ-ส่งข้อมูลและสัญญาณไฟฟ้าระหว่างอุปกรณ์ภายใน • System Unit = เคสที่บรรจุเมนบอร์ด/CPU/RAM",
+          "ROM = หน่วยความจำแบบ Non-Volatile (ไม่ลบเลือนเมื่อปิดเครื่อง) • USB = Universal Serial Bus",
+          "Compiler = แปล Source Code ทั้งโปรแกรมเป็น Object Code (ภาษาเครื่อง) ในคราวเดียว • Program Maintenance = ทบทวน/แก้ไข/บำรุงรักษาโปรแกรมหลังใช้งาน",
+          "Web Browser = โปรแกรมเปิดหน้าเว็บเพจ (เช่น Chrome, Edge, Firefox)"
+        ],
+        "tip": "แยก RAM (ลบเลือน/Volatile) กับ ROM (ไม่ลบเลือน/Non-Volatile) และ Compiler (แปลทั้งโปรแกรม) กับ Interpreter (แปลทีละบรรทัด)"
+      },
+      "คอมพิวเตอร์และเทคโนโลยีสารสนเทศ||ซอฟต์แวร์และเอกสารสำนักงาน": {
+        "title": "สรุป MS Word / Excel / DOS และประเภทซอฟต์แวร์",
+        "bullets": [
+          "Microsoft Excel: สูตรคำนวณต้องขึ้นต้นด้วยเครื่องหมาย = เสมอ (เช่น =SUM(A1:A5))",
+          "Microsoft Word: Margins = ตั้งระยะขอบกระดาษ, Status Bar = แถบสถานะด้านล่างแสดงเลขหน้าและจำนวนคำ",
+          "MS-DOS: FORMAT เป็น External Command (เรียกไฟล์ FORMAT.COM มาทำงาน) ส่วน TYPE, COPY เป็นคำสั่งภายใน",
+          "ไฟล์ .PDF (Portable Document Format) เปิดอ่านด้วย Adobe Acrobat Reader หรือเว็บเบราว์เซอร์",
+          "Authoring Software = สร้างงานสื่อผสม (Multimedia) • Microsoft FrontPage = ออกแบบ/สร้างเว็บเพจ (Web Design)"
+        ],
+        "tip": "ในโจทย์ Office ให้สังเกตชื่อแถบและเครื่องหมายนำหน้าสูตร (=) เพราะออกตรงตัวบ่อยมาก"
+      },
+      "คอมพิวเตอร์และเทคโนโลยีสารสนเทศ||เครือข่ายและอินเทอร์เน็ต": {
+        "title": "สรุปประเภทเครือข่าย อุปกรณ์เครือข่าย และ Network OS",
+        "bullets": [
+          "MAN (Metropolitan Area Network) = เครือข่ายครอบคลุมระดับเมือง",
+          "Extranet = เครือข่ายที่อนุญาตให้บุคคลภายนอกที่มีสิทธิ (คู่ค้า/ลูกค้า) เข้าถึงข้อมูลภายในบางส่วนได้",
+          "Router = อุปกรณ์เชื่อมโยงหลายเครือข่ายเข้าด้วยกันและเลือก/กำหนดเส้นทางข้อมูล",
+          "Solaris = Network OS สำหรับเครื่องเซิร์ฟเวอร์ (ไม่ใช่ Stand-alone OS สำหรับเครื่องส่วนบุคคลทั่วไป)",
+          "Machine Language (เลขฐานสอง 0/1) ไม่ใช่เครื่องมือระดับสูงในการพัฒนางานประยุกต์"
+        ],
+        "tip": "จำระยะเครือข่ายสั้น→ยาว: LAN (อาคาร) < MAN (เมือง) < WAN (ประเทศ/โลก) และ Intranet (ภายใน) vs Extranet (เชื่อมคู่ค้าภายนอก)"
+      },
+      "คอมพิวเตอร์และเทคโนโลยีสารสนเทศ||ความมั่นคงปลอดภัยไซเบอร์": {
+        "title": "สรุปอาชญากรรมทางไซเบอร์",
+        "bullets": [
+          "Cybercrime (อาชญากรรมทางไซเบอร์) = การกระทำผิดกฎหมายผ่านทางอินเทอร์เน็ตหรือเครือข่ายคอมพิวเตอร์"
+        ],
+        "tip": "ข้อนี้เป็นนิยามหลักที่เจอบ่อย คอยแยกคำศัพท์ Cybercrime กับ Cyber Security ให้ชัด"
+      },
+      "กฎหมายที่ประชาชนควรรู้||ความรู้กฎหมายทั่วไป": {
+        "title": "สรุปหลักกฎหมายและประเด็นที่พบบ่อยในหมวดนี้",
+        "bullets": [
+          "การสมรสสิ้นสุดลง (ป.พ.พ. มาตรา 1501): เฉพาะความตาย การหย่า หรือศาลพิพากษาให้เพิกถอน — คำสั่งศาลให้เป็น “คนสาบสูญ” ไม่ทำให้การสมรสสิ้นสุด",
+          "สิทธิครอบครอง: หากถูกแย่งการครอบครองโดยมิชอบ ต้องฟ้องเรียกคืนภายใน 1 ปี",
+          "การหักกลบลบหนี้: ทำได้เฉพาะหนี้ที่มีวัตถุแห่งหนี้เป็นอย่างเดียวกัน (เช่น หนี้เงินกับหนี้เงิน)",
+          "เกษตรทฤษฎีใหม่ (หมายเหตุ: ข้อสอบชุดนี้ติดหมวดกฎหมาย): แบ่ง 30:30:30:10 โดยส่วนที่ 2 (30%) ทำนาปลูกข้าวบริโภคในครัวเรือน พื้นที่เฉลี่ย ~10 ไร่"
+        ],
+        "tip": "หมวดนี้มีข้อสอบต่างหมวดปะปนบางข้อ (เช่น เศรษฐกิจพอเพียง, ศาสนา, อาเซียน) ทีมแอดมินสามารถย้ายหมวดเพิ่มได้ภายหลัง"
+      },
+      "กฎหมายที่ประชาชนควรรู้||กฎหมายปกครองและท้องที่": {
+        "title": "สรุป พ.ร.บ.ลักษณะปกครองท้องที่ & ระเบียบบริหารราชการแผ่นดิน",
+        "bullets": [
+          "พ.ร.บ.ลักษณะปกครองท้องที่ฯ: ผู้ช่วยผู้ใหญ่บ้านฝ่ายปกครอง/รักษาความสงบ ดำรงตำแหน่งคราวละ 5 ปี (ฝ่ายปกครองหมู่บ้านละ 2 คน)",
+          "คัดเลือกกำนัน: มาตรา 30 ให้นายอำเภอเป็นประธานประชุมผู้ใหญ่บ้านในตำบล • ผู้ใหญ่บ้านพ้นตำแหน่งเมื่ออายุครบ 60 ปี (ไม่ใช่ 50 ปี)",
+          "ลักษณะต้องห้ามผู้ใหญ่บ้าน: เคยต้องคำพิพากษาจำคุกในความผิดโดย “ประมาท” ไม่ถือเป็นลักษณะต้องห้าม",
+          "ระเบียบบริหารราชการแผ่นดิน พ.ศ. 2534: ส่วนกลาง = สำนักนายกฯ/กระทรวง/ทบวง/กรม • ส่วนภูมิภาค = จังหวัด/อำเภอ • ส่วนท้องถิ่น = เทศบาล ฯลฯ",
+          "การยุบกระทรวง/ทบวง/กรม และ การยุบสภาผู้แทนราษฎร ตราเป็น “พระราชกฤษฎีกา” • ที่ปรึกษาผู้ว่าราชการจังหวัด = คณะกรมการจังหวัด"
+        ],
+        "tip": "จำสูตรกฎหมายราชการ: จัดตั้ง/รวมส่วนราชการ = พ.ร.บ. แต่ “ยุบ” = พระราชกฤษฎีกา"
+      },
+      "กฎหมายที่ประชาชนควรรู้||กฎหมายแพ่งและกฎหมายตำรวจ": {
+        "title": "สรุป ป.พ.พ. บุคคล นิติกรรม ทรัพย์สิน กู้ยืม และมรดก",
+        "bullets": [
+          "บุคคลและอายุ: ผู้เยาว์คือยังไม่ครบ 20 ปีบริบูรณ์ (เว้นแต่บรรลุนิติภาวะโดยการสมรส) • ทำพินัยกรรมได้เมื่ออายุ 15 ปีบริบูรณ์ (ม.25)",
+          "คนสาบสูญ (ม.61): กรณีปกติหาย 5 ปี / กรณีพิเศษ (สงคราม, ภัยพิบัติ) 2 ปี • คนเสมือนไร้ความสามารถอยู่ในความดูแลของ “ผู้พิทักษ์” (คนไร้ความสามารถ = ผู้อนุบาล)",
+          "นิติกรรม: โมฆะ = เสียเปล่าแต่ต้น (ไม่ทำตามแบบ, วัตถุประสงค์ต้องห้าม, เจตนาลวง) • โมฆียะ = สมบูรณ์จนกว่าจะบอกล้าง (หรือให้สัตยาบัน)",
+          "ทรัพย์สินและหนี้: ดอกผลนิตินัย = ดอกเบี้ยเงินฝาก/ค่าเช่าบ้าน • สัญญากู้ยืมเงินเกิน 2,000 บาท สมบูรณ์เมื่อส่งมอบเงิน • เจ้าหนี้ปลดหนี้ทำให้มูลหนี้ระงับ",
+          "มรดก (ม.1629 วรรคสอง): คู่สมรสที่จดทะเบียนโดยชอบเป็นทายาทโดยธรรม"
+        ],
+        "tip": "จุดหลอกประจำ: จำสลับระหว่าง “ผู้พิทักษ์” (เสมือนไร้ความสามารถ) กับ “ผู้อนุบาล” (ไร้ความสามารถ) และเลขปีสาบสูญ 5 ปี / 2 ปี"
+      },
+      "กฎหมายที่ประชาชนควรรู้||กฎหมายอาญา (ป.อ.)": {
+        "title": "สรุปหลักความรับผิด โทษอาญา และความผิดพื้นฐาน",
+        "bullets": [
+          "หลักความรับผิด (ม.59): รับผิดทางอาญาเมื่อกระทำโดยเจตนา เว้นแต่กฎหมายบัญญัติให้รับผิดเมื่อกระทำโดยประมาท",
+          "ผู้ใช้ (ม.84): ก่อให้ผู้อื่นกระทำผิดด้วยการจ้างวาน/ยุยง และผู้ถูกใช้ลงมือแล้ว → ผู้ใช้รับโทษเสมือนตัวการ",
+          "โทษอาญามี 5 สถาน: ประหารชีวิต, จำคุก, กักขัง, ปรับ, ริบทรัพย์สิน (ไม่ชำระค่าปรับอาจถูก “กักขังแทนค่าปรับ”)",
+          "ลักทรัพย์ = เอาทรัพย์ของผู้อื่น/เป็นเจ้าของรวมไปโดยทุจริต • พนักงานอัยการเป็นหลักในการสั่งคดีและฟ้องผู้ต้องหาต่อศาล"
+        ],
+        "tip": "แยก “โทษอาญา 5 สถาน” ออกจาก “วิธีการเพื่อความปลอดภัย” (เช่น กักกัน, ห้ามเข้าเขตกำหนด)"
+      },
+      "กฎหมายที่ประชาชนควรรู้||รัฐธรรมนูญและหลักนิติธรรม": {
+        "title": "สรุปอำนาจอธิปไตย กฎหมายมหาชน และระบบรัฐสภาไทย",
+        "bullets": [
+          "อำนาจอธิปไตย: เด็ดขาดสูงสุด แบ่งแยกมิได้ โอนมิได้ ถาวร ครอบคลุมทั่วดินแดน (ไม่ใช่ “ความยืดหยุ่น”)",
+          "กฎหมายมหาชน: กำหนดความสัมพันธ์ระหว่างรัฐกับราษฎรที่รัฐมีอำนาจเหนือกว่า เช่น กฎหมายรัฐธรรมนูญ",
+          "ประธานรัฐสภาโดยตำแหน่ง = ประธานสภาผู้แทนราษฎร (ประธานวุฒิสภาเป็นรองประธานรัฐสภา)",
+          "กฎหมายอาญาต้องตีความโดยเคร่งครัดและไม่มีผลย้อนหลังในทางที่เป็นโทษ"
+        ],
+        "tip": "จำให้ชัด: ในระบบรัฐสภาไทย “ประธาน ส.ส. = ประธานรัฐสภา” เสมอ"
+      },
+      "กฎหมายที่ประชาชนควรรู้||วิธีพิจารณาความอาญา (ป.วิ.อาญา)": {
+        "title": "สรุปหลักการทำสำนวนสอบสวน",
+        "bullets": [
+          "การจัดทำสำนวนการสอบสวนส่งพนักงานอัยการ เจ้าหน้าที่ตำรวจต้องยึดถืออุดมคติ “ดำรงตนในยุติธรรม” และตรวจสอบข้อเท็จจริงอย่างเป็นกลาง"
+        ],
+        "tip": "ข้อนี้เน้นอุดมคติตำรวจควบคู่กระบวนการส่งสำนวนให้พนักงานอัยการครับ"
+      },
+      "สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน||วัฒนธรรม ประเพณี และศาสนา": {
+        "title": "สรุปหลักศาสนา ประวัติศาสตร์ และวัฒนธรรมไทย",
+        "bullets": [
+          "โอวาทปาติโมกข์ (หัวใจพระพุทธศาสนา): เว้นชั่ว ทำดี ทำจิตใจให้ผ่องใส",
+          "ทิศ 6: ปุรัตถิมทิศ (ทิศเบื้องหน้า) = บิดามารดา • ทศชาติชาดก: มหาชนกชาดก = วิริยบารมี",
+          "วัฏฏะ 3: “ให้ทุกข์แก่ท่านทุกข์นั้นถึงตัว” = วิบากวัฏฏะ • อคติ 4: ลำเอียงเพราะโกรธ/เกลียด = โทสาคติ",
+          "ศาสนาคริสต์ (คาทอลิก): ศีลมหาสนิท = พิธีรับขนมปังและไวน์",
+          "ประวัติศาสตร์/วัฒนธรรม: จุดเริ่มต้นยุคประวัติศาสตร์ = การประดิษฐ์ตัวอักษร/บันทึกข้อความ • ฮีตสิบสอง = ประเพณี 12 เดือนของภาคอีสาน"
+        ],
+        "tip": "จำทิศ 6 คู่แรกไว้เสมอ “ปุรัตถิมทิศ = พ่อแม่” เพราะออกสอบซ้ำบ่อยมาก"
+      },
+      "สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน||ความรู้เกี่ยวกับอาเซียน": {
+        "title": "สรุปข้อเท็จจริงสำคัญของอาเซียน",
+        "bullets": [
+          "ปฏิญญากรุงเทพ (8 ส.ค. 2510): ลงนาม ณ วังสราญรมย์ กรุงเทพฯ โดย 5 ประเทศผู้ก่อตั้ง (ไทย มาเลเซีย อินโดนีเซีย สิงคโปร์ ฟิลิปปินส์)",
+          "คำขวัญอาเซียน: One Vision, One Identity, One Community (หนึ่งวิสัยทัศน์ หนึ่งอัตลักษณ์ หนึ่งประชาคม)",
+          "คำย่อสำคัญ: AEC = ASEAN Economic Community, AFTA = ASEAN Free Trade Area, AIA = ASEAN Investment Area (ลดช่องว่างพัฒนา)",
+          "สาขาที่ไทยเป็นเจ้าภาพหลักในกรอบบริการ 12 สาขา: การท่องเที่ยว (Tourism) และการบิน (Air Travel)"
+        ],
+        "tip": "จำ 3 อย่างคู่กัน: ปี 2510, วังสราญรมย์, และ 5 ประเทศผู้ก่อตั้ง (ไทย-มาเลย์-อินโด-สิงคโปร์-ฟิลิปปินส์)"
+      },
+      "สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน||สังคม ชุมชน และยาเสพติด": {
+        "title": "สรุปสหกรณ์ จารีตประเพณี ระบบเศรษฐกิจ และยาเสพติด",
+        "bullets": [
+          "หลักประชาธิปไตยในสหกรณ์: “One man, one vote” = สมาชิก 1 คนมี 1 เสียงเท่ากันไม่ว่าจะถือหุ้นกี่หุ้น",
+          "จารีตประเพณี (Mores): ประเพณีที่มีเรื่องศีลธรรมกำกับ ฝ่าฝืนถือเป็นความผิดร้ายแรง",
+          "ระบบทุนนิยม: ข้อเสียสำคัญคืออาจก่อให้เกิดการผูกขาดทางเศรษฐกิจและความเหลื่อมล้ำด้านรายได้",
+          "ยาเสพติดให้โทษประเภท 1 (เช่น เฮโรอีน เมทแอมเฟตามีน): เป็นความผิดร้ายแรงที่มีโทษหนัก กระทบความมั่นคงและสาธารณสุข"
+        ],
+        "tip": "คำว่า “One man, one vote” ในข้อสอบตำรวจมักถามเจาะตรงตัวเกี่ยวกับหลักสหกรณ์ครับ"
+      },
+      "สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน||จริยธรรมตำรวจและธรรมาภิบาล": {
+        "title": "สรุปหลักธรรมาภิบาล อคติ 4 และจริยธรรมตำรวจ",
+        "bullets": [
+          "หลักธรรมาภิบาล 6 ประการ (ระเบียบสำนักนายกฯ พ.ศ. 2542): นิติธรรม คุณธรรม โปร่งใส การมีส่วนร่วม ความรับผิดชอบ ความคุ้มค่า (ไม่มี “หลักจริยธรรม”)",
+          "อคติ 4 (ฉันทา โทสา โมหา ภยา): เมื่อเกิดขึ้นจะทำลาย “ความยุติธรรม”",
+          "ความหมาย: กตัญญู = รู้คุณท่าน • กตเวที = ตอบแทนคุณท่าน • กล้าทางจริยธรรม = จับกุมตรงไปตรงมาแม้เจอผู้มีอิทธิพล",
+          "กฎ ก.ตร. ประมวลจริยธรรมตำรวจ พ.ศ. 2551 ลงนามโดย นายสมัคร สุนทรเวช • ค่านิยมหลักตำรวจห้ามแสวงหาผลประโยชน์ส่วนตัว"
+        ],
+        "tip": "ท่องธรรมาภิบาล 6 ข้อให้ติดปาก: นิติ-คุณ-โปร่ง-ร่วม-รับผิด-คุ้มค่า ข้อที่เกินมาคือตัวหลอก"
+      },
+      "สังคม วัฒนธรรม จริยธรรม และความรู้เกี่ยวกับอาเซียน||ปรัชญาของเศรษฐกิจพอเพียง": {
+        "title": "สรุปหัวใจปรัชญาเศรษฐกิจพอเพียง",
+        "bullets": [
+          "หัวใจหลัก: ทางสายกลาง ยึดความพอประมาณ ความมีเหตุผล และการมีภูมิคุ้มกัน",
+          "ส่งเสริมการพึ่งตนเอง เช่น การทำการเกษตร/เกษตรทฤษฎีใหม่",
+          "สิ่งที่ไม่ใช่แนวทาง: การลงทุนขนาดใหญ่เกินตัวโดยไม่คำนึงถึงความพอประมาณและภูมิคุ้มกัน"
+        ],
+        "tip": "เจอตัวเลือก “ลงทุนขนาดใหญ่เพื่อกำไรสูงสุด” ตัดทิ้งได้เลย ไม่ใช่เศรษฐกิจพอเพียงครับ"
+      }
+    };
+
+    function buildStudyTopicGroups() {
+      const map = new Map();
+      questionsBank.forEach(q => {
+        const subj = q.subject || SUBJECT_CONFIG[0].name;
+        const topic = (q.topic || inferQuestionTopic(subj, q.question, q.explanation) || 'ทั่วไป').trim();
+        const key = `${subj}||${topic}`;
+        if (!map.has(key)) {
+          const cfg = SUBJECT_CONFIG.find(s => s.name === subj);
+          map.set(key, { key, subject: subj, short: cfg ? cfg.short : subj, topic, items: [] });
+        }
+        map.get(key).items.push(q);
+      });
+      return [...map.values()].sort((a, b) => a.subject.localeCompare(b.subject, 'th') || b.items.length - a.items.length);
+    }
+
+    function buildDynamicMissions() {
+      const state = getStudyProgressState();
+      const groups = buildStudyTopicGroups();
+      const totalTopics = Math.max(1, groups.length);
+      const targetReadTopics = Math.min(3, totalTopics);
+      const targetAnswered = Math.min(30, Math.max(10, questionsBank.length));
+      const readSet = new Set(state.readTopics);
+
+      // เลือก 2 หมวดวิชาที่มีข้อสอบมากที่สุดในคลังปัจจุบันแบบไดนามิก (รองรับคลังโตในอนาคต)
+      const topSubjects = SUBJECT_CONFIG
+        .map(s => {
+          const subjTopics = groups.filter(g => g.subject === s.name);
+          const qCount = questionsBank.filter(q => q.subject === s.name).length;
+          return { ...s, qCount, topicCount: subjTopics.length, readCount: subjTopics.filter(g => readSet.has(g.key)).length };
+        })
+        .filter(s => s.qCount > 0 && s.topicCount > 0)
+        .sort((a, b) => b.qCount - a.qCount)
+        .slice(0, 2);
+
+      const missions = [
+        {
+          id: 'm_first_exam',
+          title: 'ก้าวแรกในสนามสอบ',
+          desc: 'ทำข้อสอบชุดใดก็ได้ให้จบ 1 รอบ',
+          current: Math.min(1, state.completedMocks),
+          target: 1,
+          xp: 50,
+          actionText: 'เริ่มสอบ',
+          actionFn: 'startFullMockExam()'
+        },
+        {
+          id: 'm_answer_warmup',
+          title: `เก็บชั่วโมงบิน ${targetAnswered} ข้อ`,
+          desc: `สะสมการทำข้อสอบครบ ${targetAnswered} ข้อ`,
+          current: Math.min(targetAnswered, state.answeredTotal),
+          target: targetAnswered,
+          xp: 60,
+          actionText: 'ฝึกซ้อม',
+          actionFn: 'startCustomPractice()'
+        },
+        {
+          id: 'm_read_summary',
+          title: `อ่านสรุปเนื้อหา ${targetReadTopics} หัวข้อ`,
+          desc: 'เปิดหน้าสรุปเนื้อหาและกดอ่านแล้ว',
+          current: Math.min(targetReadTopics, state.readTopics.length),
+          target: targetReadTopics,
+          xp: 60,
+          actionText: 'เปิดสรุป',
+          actionFn: "navigateTo('study')"
+        },
+        {
+          id: 'm_drill_weak',
+          title: 'ปราบจุดอ่อนเฉพาะทาง',
+          desc: 'ซ้อมทบทวนข้อที่เคยผิดหรือเจาะหัวข้อย่อย 1 ครั้ง',
+          current: Math.min(1, state.drilledTopics.length),
+          target: 1,
+          xp: 70,
+          actionText: 'ทบทวนข้อผิด',
+          actionFn: 'startWrongReviewExam()'
+        },
+        {
+          id: 'm_pass_15',
+          title: 'พิชิตเกณฑ์ผ่าน 60%+',
+          desc: 'สอบผ่าน ≥ 60% ในชุดขนาดอย่างน้อย 15 ข้อ',
+          current: state.passedExam15 ? 1 : 0,
+          target: 1,
+          xp: 100,
+          actionText: 'สอบด่วน 15 ข้อ',
+          actionFn: 'selectMockSize(15); startFullMockExam();'
+        }
+      ];
+
+      topSubjects.forEach(s => {
+        const targetS = Math.min(2, s.topicCount);
+        missions.push({
+          id: `m_subj_${s.short}`,
+          title: `เก็บหัวข้อ ${s.short}`,
+          desc: `อ่านสรุป ${s.short} ให้ครบ ${targetS}/${s.topicCount} หัวข้อ`,
+          current: Math.min(targetS, s.readCount),
+          target: targetS,
+          xp: 65,
+          actionText: `อ่าน ${s.short}`,
+          actionFn: `openStudyForSubject('${encodeURIComponent(s.name)}')`
+        });
+      });
+
+      return missions;
+    }
+
+    function evaluateAndClaimMissions(silent = false) {
+      const state = getStudyProgressState();
+      const missions = buildDynamicMissions();
+      const doneSet = new Set(state.completedMissionIds);
+      let newlyEarned = 0;
+      missions.forEach(m => {
+        if (m.current >= m.target && !doneSet.has(m.id)) {
+          doneSet.add(m.id);
+          newlyEarned += m.xp;
+        }
+      });
+      if (newlyEarned > 0) {
+        const beforeRank = getRankForXp(state.xp).current.title;
+        state.xp += newlyEarned;
+        state.completedMissionIds = [...doneSet];
+        touchStudyStreak(state);
+        saveStudyProgressState(state);
+        const afterRank = getRankForXp(state.xp).current.title;
+        if (!silent) {
+          if (afterRank !== beforeRank) {
+            showToast(`🎖 สำเร็จภารกิจ! +${newlyEarned} XP เลื่อนยศเป็น "${afterRank}"`, 'success');
+          } else {
+            showToast(`★ สำเร็จภารกิจ! รับโบนัส +${newlyEarned} XP`, 'success');
+          }
+        }
+      }
+    }
+
+    function renderMissionXpCard() {
+      const sec = document.getElementById('missionXpSection');
+      if (!sec) return;
+      const bankTotalEl = document.getElementById('missionBankTotal');
+      if (bankTotalEl) bankTotalEl.textContent = questionsBank.length.toLocaleString('th-TH');
+
+      const state = getStudyProgressState();
+      const { current, next } = getRankForXp(state.xp);
+      document.getElementById('xpRankTitle').textContent = current.title;
+      document.getElementById('xpCurrentValue').textContent = state.xp.toLocaleString('th-TH');
+
+      const streakEl = document.getElementById('xpStreakBadge');
+      if (streakEl) {
+        streakEl.classList.toggle('hidden', state.streakDays < 1);
+        streakEl.textContent = `🔥 ต่อเนื่อง ${state.streakDays} วัน`;
+      }
+
+      const nextLbl = document.getElementById('xpNextRankLabel');
+      const bar = document.getElementById('xpProgressBar');
+      if (next) {
+        const span = Math.max(1, next.minXp - current.minXp);
+        const pct = Math.min(100, Math.round(((state.xp - current.minXp) / span) * 100));
+        if (nextLbl) nextLbl.textContent = `อีก ${next.minXp - state.xp} XP → ${next.title}`;
+        if (bar) bar.style.width = `${pct}%`;
+      } else {
+        if (nextLbl) nextLbl.textContent = 'ยศสูงสุดแล้ว พร้อมลงสนามจริง!';
+        if (bar) bar.style.width = '100%';
+      }
+
+      const grid = document.getElementById('missionListGrid');
+      if (!grid) return;
+      const missions = buildDynamicMissions();
+      const doneSet = new Set(state.completedMissionIds);
+      grid.innerHTML = missions.map(m => {
+        const done = doneSet.has(m.id) || m.current >= m.target;
+        const pct = Math.min(100, Math.round((m.current / Math.max(1, m.target)) * 100));
+        return `
+          <div class="rounded-2xl border ${done ? 'border-emerald-300 bg-emerald-50/50' : 'border-khaki bg-khaki-bg/40'} p-3.5 flex flex-col justify-between gap-2.5">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-heading font-bold text-sm ${done ? 'text-emerald-900' : 'text-maroon-dark'} leading-snug">${done ? '✓ ' : ''}${m.title}</h4>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-heading font-bold ${done ? 'bg-emerald-200 text-emerald-900' : 'bg-gold/25 text-maroon border border-gold/50'}">+${m.xp} XP</span>
+              </div>
+              <p class="text-xs text-gray-600">${m.desc}</p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-heading font-semibold text-gray-600">
+                <span>${m.current} / ${m.target}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-khaki/60">
+                <div class="h-full ${done ? 'bg-emerald-600' : 'bg-maroon'} rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+              ${done ? '<div class="text-[11px] font-heading font-bold text-emerald-700 text-right">สำเร็จภารกิจแล้ว</div>' : `<button type="button" onclick="${m.actionFn}" class="w-full mt-1 py-1.5 rounded-lg bg-white hover:bg-maroon hover:text-white text-maroon border border-maroon/25 font-heading text-xs font-bold transition">${m.actionText} →</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openStudyForSubject(subjectEnc) {
+      studySelectedSubject = decodeURIComponent(subjectEnc || 'all');
+      switchView('study');
+    }
+
+    function setStudySubjectFilter(subjectName) {
+      studySelectedSubject = subjectName;
+      renderStudyHub();
+    }
+
+    function toggleStudyTopicAccordion(topicKeyEnc) {
+      const key = decodeURIComponent(topicKeyEnc || '');
+      if (studyExpandedTopics.has(key)) studyExpandedTopics.delete(key);
+      else studyExpandedTopics.add(key);
+      renderStudyHub();
+    }
+
+    function toggleStudyTopicShowAll(topicKeyEnc) {
+      const key = decodeURIComponent(topicKeyEnc || '');
+      if (studyShowAllItemsTopics.has(key)) studyShowAllItemsTopics.delete(key);
+      else studyShowAllItemsTopics.add(key);
+      renderStudyHub();
+    }
+
+    function markStudyTopicRead(topicKeyEnc) {
+      const key = decodeURIComponent(topicKeyEnc || '');
+      const state = getStudyProgressState();
+      if (state.readTopics.includes(key)) {
+        showToast('หัวข้อนี้บันทึกว่าอ่านแล้วครับ', 'info');
+        return;
+      }
+      state.readTopics.push(key);
+      touchStudyStreak(state);
+      saveStudyProgressState(state);
+      awardStudyXP(15, 'อ่านสรุปเนื้อหาครบ 1 หัวข้อ');
+      evaluateAndClaimMissions(false);
+      renderStudyHub();
+      renderMissionXpCard();
+    }
+
+    function renderStudyHub() {
+      const totalEl = document.getElementById('studyTotalQCount');
+      if (totalEl) totalEl.textContent = questionsBank.length.toLocaleString('th-TH');
+
+      const groups = buildStudyTopicGroups();
+      const state = getStudyProgressState();
+      const readSet = new Set(state.readTopics);
+      const readCountTotal = groups.filter(g => readSet.has(g.key)).length;
+      const progEl = document.getElementById('studyReadProgressText');
+      if (progEl) progEl.textContent = `${readCountTotal} / ${groups.length} หัวข้อ`;
+
+      renderMascotBubble('mascotStudyBox', {
+        pose: 'explain',
+        compact: true,
+        message: `เลือกอ่านสรุปทีละหัวข้อได้เลยครับน้อง อ่านจบกด <strong>“อ่านแล้ว (+15 XP)”</strong> เก็บยศ หรือกด <strong>“ซ้อมหัวข้อนี้ต่อ”</strong> เพื่อทวนความแม่นได้ทันทีครับ!`
+      });
+
+      const pillsEl = document.getElementById('studySubjectPills');
+      if (pillsEl) {
+        const allBtn = `<button type="button" onclick="setStudySubjectFilter('all')" class="shrink-0 px-3 py-1.5 rounded-xl font-heading text-xs font-bold border transition ${studySelectedSubject === 'all' ? 'bg-maroon text-white border-maroon shadow-sm' : 'bg-khaki-bg text-maroon-dark border-khaki hover:border-maroon'}">ทั้งหมด (${questionsBank.length})</button>`;
+        const subjBtns = SUBJECT_CONFIG.map(s => {
+          const cnt = questionsBank.filter(q => q.subject === s.name).length;
+          const active = studySelectedSubject === s.name;
+          return `<button type="button" onclick="setStudySubjectFilter('${s.name}')" class="shrink-0 px-3 py-1.5 rounded-xl font-heading text-xs font-bold border transition ${active ? 'bg-maroon text-white border-maroon shadow-sm' : 'bg-khaki-bg text-maroon-dark border-khaki hover:border-maroon'}">${s.short} (${cnt})</button>`;
+        }).join('');
+        pillsEl.innerHTML = allBtn + subjBtns;
+      }
+
+      const container = document.getElementById('studyTopicsContainer');
+      if (!container) return;
+      const kw = (document.getElementById('studySearchInput')?.value || '').trim().toLowerCase();
+
+      const filteredGroups = groups
+        .filter(g => studySelectedSubject === 'all' || g.subject === studySelectedSubject)
+        .map(g => {
+          if (!kw) return g;
+          const topicMatch = g.topic.toLowerCase().includes(kw) || g.subject.toLowerCase().includes(kw);
+          if (topicMatch) return g;
+          const matchedItems = g.items.filter(q =>
+            (q.question || '').toLowerCase().includes(kw) ||
+            (q.explanation || '').toLowerCase().includes(kw) ||
+            (q.options?.[q.answer] || '').toLowerCase().includes(kw)
+          );
+          return matchedItems.length > 0 ? { ...g, items: matchedItems } : null;
+        })
+        .filter(Boolean);
+
+      if (!filteredGroups.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-khaki p-8 text-center text-gray-500 text-sm">ไม่พบหัวข้อหรือคำสำคัญที่ค้นหา</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredGroups.map(g => {
+        const isRead = readSet.has(g.key);
+        const isExpanded = studyExpandedTopics.has(g.key) || Boolean(kw);
+        const showAll = studyShowAllItemsTopics.has(g.key);
+        const visibleItems = showAll ? g.items : g.items.slice(0, 20);
+        const keyEnc = encodeURIComponent(g.key);
+
+        const guide = STUDY_GUIDES[g.key];
+        const guideHtml = guide ? `
+          <div class="mb-3 rounded-xl border-2 border-gold/60 bg-gradient-to-br from-amber-50/95 via-white to-khaki-bg/70 p-3.5 sm:p-4 shadow-sm space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-gold text-maroon-dark font-heading font-extrabold text-[11px]">★ สรุปสั้นก่อนลุยโจทย์</span>
+                <span class="font-heading font-bold text-maroon-dark text-xs sm:text-sm">${guide.title || 'ประเด็นสำคัญที่ออกสอบบ่อย'}</span>
+              </div>
+              <span class="text-[11px] font-heading text-gray-500">สรุปจากคลังข้อสอบจริง</span>
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-gray-800 leading-relaxed pl-1">
+              ${(guide.bullets || []).map(b => `<li class="flex items-start gap-2"><span class="text-maroon font-bold shrink-0 mt-0.5">•</span><span>${b}</span></li>`).join('')}
+            </ul>
+            ${guide.tip ? `<div class="rounded-lg bg-maroon/5 border border-maroon/15 px-3 py-1.5 text-xs text-maroon-dark leading-relaxed"><strong class="font-heading">★ ทริกพี่จ่าจ๊อด:</strong> ${guide.tip}</div>` : ''}
+          </div>
+        ` : '';
+
+        const itemsHtml = isExpanded ? `
+          <div class="p-4 pt-3 border-t border-khaki/60 space-y-2.5 bg-khaki-bg/25">
+            ${guideHtml}
+            ${visibleItems.map((q, idx) => {
+              const correctAns = (q.options && q.options[q.answer]) ? q.options[q.answer] : '-';
+              const note = (q.summaryNote || q.explanation || '').trim();
+              return `
+                <div class="bg-white rounded-xl border border-khaki/80 p-3.5 space-y-1.5">
+                  <div class="text-xs sm:text-sm font-semibold text-gray-900 leading-relaxed">
+                    <span class="text-maroon font-heading font-bold mr-1">${idx + 1}.</span>${q.question}
+                  </div>
+                  <div class="text-xs sm:text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 font-semibold">
+                    ✓ คำตอบสำคัญ: ${correctAns}
+                  </div>
+                  ${note ? `<div class="text-xs text-gray-700 leading-relaxed pl-1"><strong class="text-maroon font-heading">หลักจำ/คำอธิบาย:</strong> ${note}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+            ${g.items.length > 20 ? `
+              <div class="text-center pt-1">
+                <button type="button" onclick="toggleStudyTopicShowAll('${keyEnc}')" class="px-4 py-1.5 rounded-lg bg-white hover:bg-khaki-card border border-khaki text-maroon-dark font-heading text-xs font-bold">
+                  ${showAll ? 'ย่อเหลือ 20 ประเด็นแรก' : `แสดงครบทั้งหมด ${g.items.length} ประเด็น`}
+                </button>
+              </div>
+            ` : ''}
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+              <button type="button" onclick="markStudyTopicRead('${keyEnc}')" class="px-3.5 py-2 rounded-xl font-heading text-xs font-bold transition ${isRead ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-gold hover:bg-gold-light text-maroon-dark shadow-sm'}">
+                ${isRead ? '✓ อ่านทบทวนแล้ว' : '✓ ทำเครื่องหมายว่าอ่านแล้ว (+15 XP)'}
+              </button>
+              <button type="button" onclick="startTopicDrillExam('${encodeURIComponent(g.subject)}','${encodeURIComponent(g.topic)}')" class="px-3.5 py-2 rounded-xl bg-maroon hover:bg-maroon-light text-white font-heading text-xs font-bold shadow-sm">
+                🎯 ซ้อมหัวข้อนี้ต่อ →
+              </button>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="bg-white rounded-2xl border-2 ${isRead ? 'border-emerald-300' : 'border-khaki'} shadow-sm overflow-hidden">
+            <button type="button" onclick="toggleStudyTopicAccordion('${keyEnc}')" class="w-full p-4 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-khaki-bg/40 transition">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-lg bg-maroon text-white font-heading font-bold text-xs">${g.short}</span>
+                <h3 class="font-heading font-bold text-maroon-dark text-sm sm:text-base">${g.topic}</h3>
+                <span class="px-2 py-0.5 rounded-full bg-khaki-bg text-gray-700 border border-khaki text-[11px] font-semibold">${g.items.length} ประเด็น</span>
+                ${STUDY_GUIDES[g.key] ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-gold/50 text-[11px] font-heading font-bold">★ มีสรุปย่อ</span>' : ''}
+                ${isRead ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-heading font-bold">✓ อ่านแล้ว</span>' : ''}
+              </div>
+              <span class="text-maroon font-heading text-xs font-bold shrink-0">${isExpanded ? 'ซ่อน ▲' : 'เปิดอ่านสรุป ▼'}</span>
+            </button>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
     // Dashboard & Curated Sets
     function renderDashboard() {
+      renderMissionXpCard();
       updateCountsUI(); renderWrongSummaryUI(); renderDashboardSets();
 
       const wrongTotal = questionsBank.filter(q => new Set(getWrongQuestionIds()).has(q.id)).length;
@@ -3946,6 +4847,23 @@
       document.getElementById('rfAllCount').textContent = total;
       document.getElementById('rfWrongCount').textContent = total - correctCount;
       document.getElementById('rfFlagCount').textContent = currentExam.flagged.size;
+
+      // บันทึกความคืบหน้า XP และตรวจภารกิจอัตโนมัติ
+      {
+        const sState = getStudyProgressState();
+        const answeredCountNow = Object.keys(currentExam.userAnswers || {}).length;
+        sState.answeredTotal += answeredCountNow;
+        sState.completedMocks += 1;
+        if (passed && total >= 15) sState.passedExam15 = true;
+        if (currentExam.mode === 'wrong_review' || currentExam.mode === 'topic_drill') {
+          if (!sState.drilledTopics.includes(currentExam.title)) sState.drilledTopics.push(currentExam.title);
+        }
+        touchStudyStreak(sState);
+        saveStudyProgressState(sState);
+        const examXp = Math.max(10, answeredCountNow * 2) + (passed ? 30 : 10);
+        awardStudyXP(examXp, `ส่งข้อสอบ ${total} ข้อ`);
+        evaluateAndClaimMissions(false);
+      }
 
       if (isGuestTrialSession) {
         renderMascotBubble('mascotResultBox', {

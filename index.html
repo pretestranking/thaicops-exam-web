@@ -127,7 +127,7 @@
   </header>
 
   <!-- Toast & Modal -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <div id="customModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full border-2 border-khaki shadow-2xl overflow-hidden">
@@ -237,10 +237,8 @@
             <div id="cdStatusNote">
               ใช้เวลาที่เหลือให้คุ้มค่าที่สุด — ฝึกทำข้อสอบและทบทวนจุดอ่อนก่อนลงสนามจริง
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 border border-gold/40 text-gold-light font-heading">
-              <span>👥 ผู้เข้าชม:</span>
-              <strong id="siteVisitorCount" class="text-white tabular-nums">--</strong>
-              <span>ครั้ง</span>
+            <div id="siteVisitorBadge" class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 border border-gold/40 text-gold-light font-heading">
+              <span>★ คลังข้อสอบจริง <strong id="cdBankCount" class="text-white tabular-nums">--</strong> ข้อ • ครบ 6 วิชา • ทดลองฟรี 30 ข้อ</span>
             </div>
           </div>
         </div>
@@ -433,8 +431,18 @@
               </div>
             </div>
             <div class="p-6 space-y-4">
-              <p id="fullExamDesc" class="text-gray-700 text-base leading-relaxed">
-                สุ่มจัดชุดข้อสอบจากคลังตามสัดส่วนมาตรฐาน (สูงสุด 150 ข้อ จับเวลา 180 นาที หากคลังมีน้อยกว่า 150 ข้อจะจัดตามจำนวนที่มีในคลังปัจจุบัน)
+              <div>
+                <div class="text-xs font-heading font-bold text-maroon mb-2">เลือกขนาดชุดสอบตามเวลาจริง (เฉลี่ย 1.2 นาที/ข้อ):</div>
+                <div id="mockSizeSelector" class="flex flex-wrap gap-2">
+                  <button type="button" data-msize="15" onclick="selectMockSize(15)" class="mock-size-btn px-3 py-1.5 rounded-xl border border-khaki bg-khaki-bg text-maroon-dark font-heading text-xs font-bold hover:border-maroon transition">15 ข้อ (18 น.)</button>
+                  <button type="button" data-msize="30" onclick="selectMockSize(30)" class="mock-size-btn px-3 py-1.5 rounded-xl border border-khaki bg-khaki-bg text-maroon-dark font-heading text-xs font-bold hover:border-maroon transition">30 ข้อ (36 น.)</button>
+                  <button type="button" data-msize="50" onclick="selectMockSize(50)" class="mock-size-btn px-3 py-1.5 rounded-xl border border-khaki bg-khaki-bg text-maroon-dark font-heading text-xs font-bold hover:border-maroon transition">50 ข้อ (60 น.)</button>
+                  <button type="button" data-msize="100" onclick="selectMockSize(100)" class="mock-size-btn px-3 py-1.5 rounded-xl border border-khaki bg-khaki-bg text-maroon-dark font-heading text-xs font-bold hover:border-maroon transition">100 ข้อ (120 น.)</button>
+                  <button type="button" data-msize="150" onclick="selectMockSize(150)" class="mock-size-btn px-3 py-1.5 rounded-xl border border-maroon bg-maroon text-white font-heading text-xs font-bold shadow-sm transition">150 ข้อ (180 น.)</button>
+                </div>
+              </div>
+              <p id="fullExamDesc" class="text-gray-700 text-sm sm:text-base leading-relaxed">
+                สุ่มจัดชุดข้อสอบจากคลังตามสัดส่วนมาตรฐาน 6 วิชา (1.2 นาที/ข้อ) พร้อมบันทึกอัตโนมัติและเฉลยละเอียด
               </p>
               <div class="flex items-center gap-2 pt-1">
                 <input type="checkbox" id="shuffleFullExam" checked class="w-4 h-4 accent-maroon rounded cursor-pointer" />
@@ -1193,9 +1201,39 @@
     </div>
   </div>
 
-  <footer class="bg-maroon-dark text-khaki-card/80 text-center py-4 px-4 text-xs sm:text-sm border-t-2 border-gold/60 mt-10">
+  <footer class="bg-maroon-dark text-khaki-card/80 text-center py-4 pb-24 md:pb-4 px-4 text-xs sm:text-sm border-t-2 border-gold/60 mt-10">
     <p>ระบบฝึกทำข้อสอบและสอบเสมือนจริง นายสิบตำรวจสายปราบปราม</p>
   </footer>
+
+  <!-- Mobile Bottom Navigation (สไตล์แอป สำหรับมือถือเท่านั้น) -->
+  <nav id="mobileBottomNav" aria-label="เมนูหลักมือถือ"
+       class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-gold shadow-[0_-4px_20px_rgba(0,0,0,0.12)]"
+       style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="grid grid-cols-4 h-16">
+      <button type="button" onclick="mobileNavGo('dashboard')" data-mnav="dashboard"
+              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-maroon font-heading text-[11px] font-bold active:bg-khaki-bg/60 transition">
+        <span class="text-lg leading-none">🏠</span>
+        <span>สนามสอบ</span>
+      </button>
+      <button type="button" onclick="mobileNavGo('wrong')" data-mnav="wrong"
+              class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-gray-600 font-heading text-[11px] font-semibold active:bg-khaki-bg/60 transition">
+        <span class="relative text-lg leading-none">🎯
+          <span id="mobileNavWrongBadge" class="hidden -top-1.5 -right-3 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </span>
+        <span>ทบทวนข้อผิด</span>
+      </button>
+      <button type="button" onclick="mobileNavGo('history')" data-mnav="history"
+              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-600 font-heading text-[11px] font-semibold active:bg-khaki-bg/60 transition">
+        <span class="text-lg leading-none">📜</span>
+        <span>ประวัติ</span>
+      </button>
+      <button type="button" onclick="mobileNavGo('membership')" data-mnav="membership"
+              class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-heading text-[11px] font-bold active:bg-emerald-50 transition">
+        <span class="text-lg leading-none">💳</span>
+        <span>สมัคร</span>
+      </button>
+    </div>
+  </nav>
 
   <script>
     const THAICOPS_API_BASE_URL = 'https://thaicops-line-api.onrender.com';
@@ -1799,19 +1837,34 @@
       examCountdownTimer = setInterval(updateExamCountdown, 1000);
     }
 
+    const VISITOR_DISPLAY_THRESHOLD = 100;
+    let latestRealVisitorCount = 0;
+
+    function renderCountdownHighlightBadge() {
+      const badge = document.getElementById('siteVisitorBadge');
+      if (!badge) return;
+      const totalQ = questionsBank.length > 0 ? questionsBank.length.toLocaleString('th-TH') : '--';
+      if (latestRealVisitorCount >= VISITOR_DISPLAY_THRESHOLD) {
+        badge.innerHTML = `<span>★ คลังจริง <strong id="cdBankCount" class="text-white tabular-nums">${totalQ}</strong> ข้อ • 6 วิชา</span><span class="opacity-60">|</span><span>👥 ผู้เข้าชม <strong class="text-white tabular-nums">${latestRealVisitorCount.toLocaleString('th-TH')}</strong> ครั้ง</span>`;
+      } else {
+        badge.innerHTML = `<span>★ คลังข้อสอบจริง <strong id="cdBankCount" class="text-white tabular-nums">${totalQ}</strong> ข้อ • ครบ 6 วิชา • ทดลองฟรี 30 ข้อ</span>`;
+      }
+    }
+
     async function loadAndTrackVisitorCount() {
-      const el = document.getElementById('siteVisitorCount');
-      if (!el) return;
+      const badge = document.getElementById('siteVisitorBadge');
+      if (!badge) return;
       try {
-        // กันนับซ้ำเวลาผู้เข้าชมคนเดิมกดรีเฟรชหน้าเว็บในแท็บเดิม
+        // ยังนับยอดจริงขึ้น Firestore ตั้งแต่คนแรก แต่กันนับซ้ำเมื่อรีเฟรชในแท็บเดิม
         const alreadyCounted = sessionStorage.getItem('thaicops_visit_counted') === '1';
         const method = alreadyCounted ? 'GET' : 'POST';
         const res = await fetch(`${THAICOPS_API_BASE_URL}/api/visitors`, { method });
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.ok && typeof data.count === 'number') {
-          el.textContent = data.count.toLocaleString('th-TH');
           if (!alreadyCounted) sessionStorage.setItem('thaicops_visit_counted', '1');
+          latestRealVisitorCount = data.count;
+          renderCountdownHighlightBadge();
         }
       } catch (err) {
         console.warn('โหลดตัวนับผู้เข้าชมไม่สำเร็จ:', err);
@@ -1922,13 +1975,39 @@
       if (getAdminToken()) syncCatalogToFirebase(false);
     }
 
-    function computeFullMockPlan() {
-      const hasEnoughFor150 = SUBJECT_CONFIG.every(s => questionsBank.filter(q => q.subject === s.name).length >= s.mock150Quota);
-      if (hasEnoughFor150) {
-        const total = SUBJECT_CONFIG.reduce((sum, s) => sum + s.mock150Quota, 0);
-        return { count: total, durationMinutes: 180, use150Quota: true };
+    let selectedMockSize = 150;
+
+    function selectMockSize(size) {
+      selectedMockSize = size;
+      document.querySelectorAll('.mock-size-btn').forEach(btn => {
+        const isActive = parseInt(btn.getAttribute('data-msize'), 10) === size;
+        btn.className = isActive
+          ? 'mock-size-btn px-3 py-1.5 rounded-xl border border-maroon bg-maroon text-white font-heading text-xs font-bold shadow-sm transition'
+          : 'mock-size-btn px-3 py-1.5 rounded-xl border border-khaki bg-khaki-bg text-maroon-dark font-heading text-xs font-bold hover:border-maroon transition';
+      });
+      updateCountsUI();
+    }
+
+    function computeSubjectQuotasForSize(targetSize) {
+      const baseTotal = SUBJECT_CONFIG.reduce((sum, s) => sum + s.mock150Quota, 0); // 150
+      const quotas = SUBJECT_CONFIG.map(s => Math.max(1, Math.round((s.mock150Quota / baseTotal) * targetSize)));
+      let diff = targetSize - quotas.reduce((a, b) => a + b, 0);
+      let idx = 0;
+      while (diff !== 0 && idx < 100) {
+        const i = idx % quotas.length;
+        if (diff > 0) { quotas[i] += 1; diff--; }
+        else if (quotas[i] > 1) { quotas[i] -= 1; diff++; }
+        idx++;
       }
-      return { count: questionsBank.length, durationMinutes: 180, use150Quota: false };
+      return quotas;
+    }
+
+    function computeFullMockPlan() {
+      const totalAvailable = questionsBank.length;
+      const target = Math.min(selectedMockSize || 150, totalAvailable);
+      const durationMinutes = Math.max(1, Math.round(target * 1.2));
+      const quotas = computeSubjectQuotasForSize(target);
+      return { count: target, durationMinutes, quotas, requested: selectedMockSize || 150 };
     }
 
     function updateCountsUI() {
@@ -1948,10 +2027,12 @@
       if (adminTabEl) adminTabEl.textContent = total;
       if (fullBtnEl) fullBtnEl.textContent = plan.count;
       if (fullCircleEl) fullCircleEl.textContent = plan.count;
+      renderCountdownHighlightBadge();
       if (fullDescEl) {
-        fullDescEl.textContent = plan.use150Quota
-          ? 'สุ่มจัดชุดข้อสอบมาตรฐาน 150 ข้อ (คณิต 30, ไทย 25, อังกฤษ 30, คอมฯ 35, กฎหมาย 20, สังคม/อาเซียน 10) จับเวลา 180 นาที พร้อมบันทึกอัตโนมัติและเฉลยละเอียด'
-          : `คลังปัจจุบันมี ${total} ข้อ ระบบจะสุ่มจัดชุด ${total} ข้อ จับเวลา 180 นาที (เมื่อนำเข้าคลังเพิ่มครบโควตาจะจัดชุดเต็ม 150 ข้ออัตโนมัติ)`;
+        const breakdown = SUBJECT_CONFIG.map((s, i) => `${s.short} ${plan.quotas[i]}`).join(', ');
+        fullDescEl.textContent = total > 0
+          ? `สุ่มจัดชุด ${plan.count} ข้อ (${breakdown}) จับเวลา ${plan.durationMinutes} นาที (1.2 นาที/ข้อ) พร้อมบันทึกอัตโนมัติและเฉลยละเอียด`
+          : 'ยังไม่มีข้อสอบในคลัง กรุณารอผู้ดูแลระบบนำเข้าข้อสอบ';
       }
     }
 
@@ -2947,6 +3028,11 @@
       if (badgeEl) badgeEl.textContent = validWrongCount;
       if (secCountEl) secCountEl.textContent = validWrongCount;
       if (sectionEl) sectionEl.classList.toggle('hidden', validWrongCount === 0);
+      const mWrongBadge = document.getElementById('mobileNavWrongBadge');
+      if (mWrongBadge) {
+        mWrongBadge.textContent = validWrongCount > 99 ? '99+' : String(validWrongCount);
+        mWrongBadge.classList.toggle('hidden', validWrongCount === 0);
+      }
     }
 
     function saveExamProgressToStorage() {
@@ -3028,6 +3114,49 @@
       switchView(viewName);
     }
 
+    function mobileNavGo(action) {
+      if (action === 'membership') {
+        openMembershipModal();
+        return;
+      }
+      if (action === 'wrong') {
+        startWrongReviewExam();
+        return;
+      }
+      if (action === 'history') {
+        if (!currentSession && !isGuestTrialSession) { switchView('login'); return; }
+        if (isGuestTrialSession) { exitResultView(); return; }
+        switchView('dashboard');
+        setTimeout(() => {
+          const sec = document.getElementById('historySection');
+          if (sec && !sec.classList.contains('hidden')) {
+            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            showToast('ยังไม่มีประวัติการทำข้อสอบ ลองทำชุดแรกได้เลยครับ', 'info');
+          }
+        }, 120);
+        return;
+      }
+      if (isGuestTrialSession) { exitResultView(); return; }
+      switchView('dashboard');
+    }
+
+    function updateMobileBottomNavVisibility(viewName) {
+      const nav = document.getElementById('mobileBottomNav');
+      if (!nav) return;
+      // แสดงบนมือถือเฉพาะหน้าสนามสอบและหน้าสรุปผล (ซ่อนระหว่างทำข้อสอบ หน้าล็อกอิน และหน้าแอดมิน)
+      const shouldShow = (viewName === 'dashboard' || viewName === 'result') && (currentSession?.role === 'examinee' || isGuestTrialSession);
+      nav.classList.toggle('hidden', !shouldShow);
+      nav.querySelectorAll('.mnav-btn').forEach(btn => {
+        const key = btn.getAttribute('data-mnav');
+        if (key === 'dashboard') {
+          btn.classList.toggle('text-maroon', viewName === 'dashboard');
+          btn.classList.toggle('font-bold', viewName === 'dashboard');
+          btn.classList.toggle('text-gray-600', viewName !== 'dashboard');
+        }
+      });
+    }
+
     function switchView(viewName) {
       ['login', 'dashboard', 'exam', 'result', 'admin'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -3044,6 +3173,7 @@
       } else if (viewName === 'admin') {
         renderPaymentOrdersList(); renderRecoveryQueue(); renderExamineeTable(); renderAdminSetsList(); renderQuestionBank();
       }
+      updateMobileBottomNavVisibility(viewName);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3342,16 +3472,53 @@
     }
 
     function startFullMockExam() {
+      if (!questionsBank.length) { showAlertModal('ยังไม่มีข้อสอบในคลัง', 'กรุณารอผู้ดูแลระบบเพิ่มข้อสอบก่อนครับ'); return; }
       const shouldShuffle = document.getElementById('shuffleFullExam').checked;
       const plan = computeFullMockPlan();
-      let selected = [];
-      SUBJECT_CONFIG.forEach(subj => {
+      const selected = [];
+      const selectedIds = new Set();
+
+      SUBJECT_CONFIG.forEach((subj, i) => {
         let pool = questionsBank.filter(q => q.subject === subj.name);
         if (shouldShuffle) pool = shuffleArray(pool);
-        if (plan.use150Quota) pool = pool.slice(0, subj.mock150Quota);
-        selected.push(...pool);
+        const picked = pool.slice(0, plan.quotas[i]);
+        picked.forEach(q => {
+          if (!selectedIds.has(q.id)) { selected.push(q); selectedIds.add(q.id); }
+        });
       });
+
+      // หากวิชาใดมีข้อสอบน้อยกว่าโควตา เติมจากวิชาที่เหลือให้ครบจำนวนที่เลือก
+      if (selected.length < plan.count) {
+        let extras = questionsBank.filter(q => !selectedIds.has(q.id));
+        if (shouldShuffle) extras = shuffleArray(extras);
+        extras.slice(0, plan.count - selected.length).forEach(q => selected.push(q));
+      }
+
       launchExam({ mode: 'full', title: `สอบเสมือนจริง (${selected.length} ข้อ / ${plan.durationMinutes} นาที)`, questions: selected, durationMinutes: plan.durationMinutes, instantFeedback: false });
+    }
+
+    function startTopicDrillExam(subjectEnc, topicEnc) {
+      const subject = decodeURIComponent(subjectEnc || '');
+      const topic = decodeURIComponent(topicEnc || '');
+      let pool = questionsBank.filter(q => {
+        const qTopic = (q.topic || inferQuestionTopic(q.subject, q.question, q.explanation) || 'ทั่วไป').trim();
+        return q.subject === subject && qTopic === topic;
+      });
+      if (!pool.length) {
+        pool = questionsBank.filter(q => q.subject === subject);
+      }
+      if (!pool.length) {
+        showAlertModal('ไม่พบข้อสอบในหัวข้อนี้', 'ยังไม่มีข้อสอบที่ตรงกับหัวข้อนี้ในคลังครับ');
+        return;
+      }
+      pool = shuffleArray(pool);
+      launchExam({
+        mode: 'topic_drill',
+        title: `ซ้อมเฉพาะหัวข้อ: ${topic} (${pool.length} ข้อ)`,
+        questions: pool,
+        durationMinutes: 0,
+        instantFeedback: true
+      });
     }
 
     function startCustomPractice() {
@@ -3767,6 +3934,7 @@
                 <div class="w-full h-2 bg-khaki-bg rounded-full overflow-hidden">
                   <div class="h-full ${barCls} rounded-full" style="width:${p}%"></div>
                 </div>
+                ${p < 100 ? `<div class="pt-0.5 flex justify-end"><button type="button" onclick="startTopicDrillExam('${encodeURIComponent(st.subject)}','${encodeURIComponent(st.topic)}')" class="text-[11px] font-heading font-bold ${p < 60 ? 'text-red-700 hover:text-maroon' : 'text-maroon hover:underline'}">ซ้อมหัวข้อนี้ต่อ →</button></div>` : ''}
               </div>
             `;
           }).join('');

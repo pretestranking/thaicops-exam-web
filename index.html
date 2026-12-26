@@ -549,8 +549,16 @@
             <div id="qImageBox"></div>
             <div id="qOptions" class="space-y-3"></div>
             <div id="instantFeedbackBox" class="hidden rounded-xl p-4 border-2">
-              <div id="instantFeedbackTitle" class="font-heading font-bold text-base mb-1.5"></div>
-              <div id="instantFeedbackExp" class="text-sm sm:text-base text-gray-800 whitespace-pre-line leading-relaxed"></div>
+              <div class="flex items-start gap-3">
+                <img src="images/ja_jod_explain.png" alt="พี่จ่าจ๊อดอธิบายเฉลย"
+                     class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
+                     onerror="this.style.display='none'" />
+                <div class="flex-1 min-w-0">
+                  <div class="text-[11px] font-heading font-extrabold text-maroon/80 mb-0.5">พี่จ่าจ๊อดอธิบายให้ฟัง</div>
+                  <div id="instantFeedbackTitle" class="font-heading font-bold text-base mb-1.5"></div>
+                  <div id="instantFeedbackExp" class="text-sm sm:text-base text-gray-800 whitespace-pre-line leading-relaxed"></div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1526,7 +1534,8 @@
       greet: 'images/ja_jod_greet.png',
       point: 'images/ja_jod_point.png',
       cheer: 'images/ja_jod_cheer.png',
-      warn: 'images/ja_jod_warn.png'
+      warn: 'images/ja_jod_warn.png',
+      explain: 'images/ja_jod_explain.png'
     };
 
     function renderMascotBubble(containerId, { pose = 'greet', title = 'พี่จ่าจ๊อด', message = '', actionText = '', actionFn = '', compact = false }) {
@@ -3436,7 +3445,14 @@
           <p class="font-semibold text-gray-900 text-base">${q.question}</p>
           ${q.image ? `<div class="my-2"><img src="${q.image}" alt="ภาพประกอบ" loading="lazy" class="max-h-56 rounded-xl border border-khaki bg-white object-contain" /></div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oIdx) => `<div class="p-2.5 rounded-xl border text-sm ${oIdx === q.answer ? 'bg-emerald-100/80 border-emerald-500 text-emerald-950 font-bold' : (oIdx === userAns ? 'bg-red-100/80 border-red-400 text-red-950' : 'bg-white border-gray-200')}">${oIdx + 1}. ${opt}</div>`).join('')}</div>
-          <div class="bg-khaki-bg/90 rounded-xl p-3.5 border border-khaki text-sm text-gray-800"><strong class="text-maroon font-heading">คำอธิบายเฉลย:</strong> ${q.explanation || ''}</div>
+          <div class="flex items-start gap-3 bg-khaki-bg/90 rounded-xl p-3.5 border border-khaki">
+            <img src="images/ja_jod_explain.png" alt="พี่จ่าจ๊อดอธิบายเฉลย" loading="lazy"
+                 class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
+                 onerror="this.style.display='none'" />
+            <div class="flex-1 min-w-0 text-sm text-gray-800 leading-relaxed">
+              <strong class="text-maroon font-heading">พี่จ่าจ๊อดอธิบายเฉลย:</strong> ${q.explanation || ''}
+            </div>
+          </div>
         `;
         container.appendChild(card);
       });
